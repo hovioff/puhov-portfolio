@@ -158,7 +158,19 @@ body.catalog-page[data-catalog-mode="home"] #workGrid .home-project-card{width:1
   .home-about-title{margin:0!important}
   .home-about-stats{gap:18px 14px!important}
   .home-about-stat{gap:5px!important}
+  body.home-page main,body.home-page .home-catalog,body.home-page #workGrid{margin-bottom:0!important;padding-bottom:0!important}
+  body.home-page{overscroll-behavior-y:none}
+  body.home-page .all-projects-tile{margin-bottom:0!important}
 }
-body.home-page,body.home-page main,body.home-page .home-catalog,body.home-page #workGrid{margin-bottom:0!important;padding-bottom:0!important}
-body.home-page{overscroll-behavior-y:none}
-body.home-page .all-projects-tile{margin-bottom:0!important}
+
+
+/* Mobile-only layout: compact, even stats and a firm page end. */
+@media(max-width:600px){
+  body.home-page .home-gradient-band{height:auto!important;min-height:0!important;justify-content:flex-start!important;gap:28px!important;padding:34px 20px 34px!important}
+  body.home-page .home-about-title{margin:0!important}
+  body.home-page .home-about-stats{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:22px 14px!important}
+  body.home-page .home-about-stat{min-height:82px!important;display:flex!important;flex-direction:column!important;align-items:flex-start!important;justify-content:flex-start!important;gap:7px!important;padding:0!important}
+  body.home-page .home-about-stat strong{font-size:clamp(28px,8vw,36px)!important}
+  body.home-page .home-about-stat span{max-width:18ch!important;font-size:clamp(12px,3.4vw,14px)!important;line-height:1.2!important}
+  html:has(body.home-page),body.home-page{overscroll-behavior-y:none}
+}

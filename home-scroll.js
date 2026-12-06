@@ -1,17 +1,28 @@
 const film=document.querySelector('#scrollFilm');
 const video=document.querySelector('#scrollFilmVideo');
+const touchDevice=window.matchMedia('(pointer: coarse)').matches;
 
 if(film&&video){
+  if(touchDevice&&video.dataset.mobileSrc){
+    video.muted=true;
+    video.autoplay=true;
+    video.addEventListener('loadeddata',()=>{
+      video.pause();
+      if(video.currentTime>0.04)video.currentTime=0;
+      scheduleSeek();
+    },{once:true});
+    video.src=video.dataset.mobileSrc;
+    video.load();
+  }
   let progress=0;
   let targetProgress=0;
   let frame=0;
   let lastFrameTime=0;
   let lastTouchY=null;
-  const touchDevice=window.matchMedia('(pointer: coarse)').matches;
   let videoPrimed=!touchDevice;
   let autoScrollToProjects=false;
   const revealLines=[...film.querySelectorAll('[data-scroll-reveal]')];
-  const scrubDistance=()=>touchDevice?Math.max(520,window.innerHeight*.9):Math.max(1400,window.innerHeight*2.6);
+  const scrubDistance=()=>touchDevice?Math.max(280,Math.min(420,window.innerHeight*.48)):Math.max(1400,window.innerHeight*2.6);
 
   const settleVideoProgress=now=>{
     frame=0;
