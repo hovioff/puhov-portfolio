@@ -11,17 +11,17 @@
   <link rel="stylesheet" href="styles.css?v=20261206-35">
   <link rel="stylesheet" href="motion.css?v=20261206-04">
   <link rel="stylesheet" href="js/drift-wall.bundle.css?v=20261206-11">
-  <link rel="stylesheet" href="home.css?v=20261207-40">
+  <link rel="stylesheet" href="home.css?v=20261207-42">
   <link rel="stylesheet" href="js/gradient-blinds.bundle.css?v=20261207-07">
   <script defer src="js/telegram-app.js?v=20261116-08"></script>
   <script defer src="js/read-along.js?v=20261206-01"></script>
   <script defer src="js/site-loader.js?v=20261207-08"></script>
-  <script defer src="js/home-scroll.js?v=20261206-12"></script>
+  <script defer src="js/home-scroll.js?v=20261206-13"></script>
   <script defer src="js/home-about-reveal.js?v=20261207-09"></script>
   <script type="module" src="js/catalog.js?v=20261207-03"></script>
   <script type="module" src="js/gradient-blinds.bundle.js?v=20261207-06"></script>
   <link rel="preload" href="assets/first-visit-intro.mp4?v=20261207-02" as="video" type="video/mp4">
-  <link rel="preload" href="assets/home-scroll.mp4" as="video" type="video/mp4">
+  <link rel="preload" href="assets/home-scroll.mp4" as="video" type="video/mp4" media="(min-width: 601px)">
   <link rel="preload" href="assets/fonts/onest-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/onest-latin.woff2" as="font" type="font/woff2" crossorigin>
 </head>
@@ -31,7 +31,8 @@
     <div id="portfolioGradientRoot" aria-hidden="true"></div>
     <section class="scroll-film" id="scrollFilm" aria-label="Видео, управляемое прокруткой">
       <div class="scroll-film-sticky">
-        <video class="scroll-film-video" id="scrollFilmVideo" data-mobile-src="assets/home-scroll-mobile.mp4?v=20261207-01" muted playsinline webkit-playsinline preload="auto" aria-label="Кирилл с ноутбуком">
+        <canvas class="scroll-film-mobile-canvas" id="scrollFilmMobileCanvas" width="1080" height="1916" aria-hidden="true"></canvas>
+        <video class="scroll-film-video" id="scrollFilmVideo" muted playsinline preload="auto" aria-label="Кирилл с ноутбуком">
           <source src="assets/home-scroll.mp4" type="video/mp4">
         </video>
         <p class="scroll-film-title" aria-label="Пухов задизайнил"><span>Пухов</span><span>задизайнил</span></p>

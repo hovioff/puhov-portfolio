@@ -181,3 +181,11 @@ body.catalog-page[data-catalog-mode="home"] #workGrid .home-project-card{width:1
   body.home-page .scroll-film{overflow:hidden}
   body.home-page .scroll-film-video{clip-path:none!important;-webkit-clip-path:none!important}
 }
+
+
+.scroll-film-mobile-canvas{display:none}
+@media(pointer:coarse){
+  body.home-page .scroll-film{overflow:hidden}
+  body.home-page .scroll-film-video{display:none!important}
+  body.home-page .scroll-film-mobile-canvas{display:block;width:100%;height:auto;max-width:100%;margin:0 auto -8.87vw;background:transparent}
+}
