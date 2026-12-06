@@ -1,7 +1,7 @@
 const film=document.querySelector('#scrollFilm');
 const video=document.querySelector('#scrollFilmVideo');
 const mobileCanvas=document.querySelector('#scrollFilmMobileCanvas');
-const touchDevice=window.matchMedia('(pointer: coarse)').matches;
+const touchDevice=window.matchMedia('(pointer: coarse)').matches||window.matchMedia('(max-width:600px)').matches;
 
 if(film&&video){
   let progress=0;
