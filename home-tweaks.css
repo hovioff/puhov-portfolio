@@ -1,0 +1,24 @@
+/* Loading screen stays light if the intro video cannot be decoded. */
+body.home-page .site-loader--intro{background:#fff!important}
+body.home-page .site-loader--intro::after{background:transparent!important}
+body.home-page .site-loader-intro-video{background:#fff!important}
+
+/* Invert the copy over the portrait so it stays legible on both the wall and sweater. */
+body.home-page .scroll-film-intro{color:#fff!important;mix-blend-mode:difference}
+body.home-page .scroll-film-intro p{color:#fff!important}
+
+/* Tighten the two metric rows and lower the folder into the white section. */
+@media(max-width:600px){
+  body.home-page .home-gradient-band{padding-bottom:84px!important}
+  body.home-page .home-about-title{transform:translateY(-22px)!important}
+  body.home-page .home-about-stats{row-gap:0!important}
+  body.home-page .home-about-stat{min-height:0!important;gap:4px!important}
+  body.home-page .home-about-stat span{font-size:12px!important;line-height:1.15!important}
+}
+
+/* Pressing a home case pauses it in place instead of squeezing or tilting the stack. */
+body.catalog-page[data-catalog-mode="home"] #workGrid>.home-project-card:active,
+body.catalog-page[data-catalog-mode="home"] #workGrid>.home-project-card:active .carousel-window,
+body.catalog-page[data-catalog-mode="home"] #workGrid>.home-project-card:active .block-caption{transform:none!important;scale:none!important;transition:none!important}
+body.catalog-page[data-catalog-mode="home"] #workGrid>.home-project-card:active .track,
+body.catalog-page[data-catalog-mode="home"] #workGrid>.home-project-card:active .slide{animation-play-state:paused!important}
