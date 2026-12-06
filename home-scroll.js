@@ -9,6 +9,10 @@ if(film&&video){
   let frame=0;
   let lastFrameTime=0;
   let lastTouchY=null;
+  let touchGestureScrubbed=false;
+  let wheelGestureScrubbed=false;
+  let wheelGestureTimer=0;
+  let wheelGestureDirection=0;
   let mobileCanvasContext=null;
   let mobileFrameSheets=[];
   const MOBILE_FRAME_COUNT=100;
@@ -83,7 +87,7 @@ if(film&&video){
     if(!frame)frame=requestAnimationFrame(settleVideoProgress);
   };
 
-  const scrubBy=(pixels)=>{
+  const scrubBy=pixels=>{
     const distance=Math.abs(pixels);
     const direction=Math.sign(pixels);
     const distanceToEnd=(direction>0?1-targetProgress:targetProgress)*scrubDistance();
@@ -108,16 +112,23 @@ if(film&&video){
   window.addEventListener('wheel',event=>{
     if(event.ctrlKey)return;
     const delta=event.deltaY*(event.deltaMode===1?16:event.deltaMode===2?window.innerHeight:1);
+    const direction=Math.sign(delta);
     const atTop=window.scrollY<=1;
     const scrubbingForward=delta>0&&(targetProgress<1||progress<1);
     const scrubbingBackward=delta<0&&atTop&&targetProgress>0;
-    if(!scrubbingForward&&!scrubbingBackward)return;
+    const continuingScrub=wheelGestureScrubbed&&direction===wheelGestureDirection;
+    if(!scrubbingForward&&!scrubbingBackward&&!continuingScrub)return;
     event.preventDefault();
-    scrubBy(delta);
+    if(scrubbingForward||scrubbingBackward)scrubBy(delta);
+    wheelGestureScrubbed=true;
+    wheelGestureDirection=direction;
+    clearTimeout(wheelGestureTimer);
+    wheelGestureTimer=window.setTimeout(()=>{wheelGestureScrubbed=false;wheelGestureDirection=0;},220);
   },{passive:false});
 
   window.addEventListener('touchstart',event=>{
     lastTouchY=event.touches[0]?.clientY??null;
+    touchGestureScrubbed=false;
   },{passive:true});
 
   window.addEventListener('touchmove',event=>{
@@ -128,12 +139,13 @@ if(film&&video){
     const atTop=window.scrollY<=1;
     const scrubbingForward=delta>0&&(targetProgress<1||progress<1);
     const scrubbingBackward=delta<0&&atTop&&targetProgress>0;
-    if(!scrubbingForward&&!scrubbingBackward)return;
+    if(!scrubbingForward&&!scrubbingBackward&&!touchGestureScrubbed)return;
     event.preventDefault();
-    scrubBy(delta);
+    if(scrubbingForward||scrubbingBackward)scrubBy(delta);
+    touchGestureScrubbed=true;
   },{passive:false});
 
-  window.addEventListener('touchend',()=>{lastTouchY=null;},{passive:true});
+  window.addEventListener('touchend',()=>{lastTouchY=null;touchGestureScrubbed=false;},{passive:true});
 
   window.addEventListener('keydown',event=>{
     const atTop=window.scrollY<=1;
