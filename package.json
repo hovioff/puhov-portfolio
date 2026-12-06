@@ -1,0 +1,22 @@
+{
+  "name": "portfolio-blocks",
+  "version": "1.0.0",
+  "description": "Мобильный каталог проектов с отдельными страницами кейсов и админкой.",
+  "main": "index.js",
+  "scripts": {
+    "build:driftwall": "esbuild src/driftwall-entry.jsx --bundle --format=esm --jsx=automatic --minify --define:process.env.NODE_ENV=\\\"production\\\" --outfile=js/drift-wall.bundle.js",
+    "build:gradient-blinds": "esbuild src/gradient-blinds-entry.jsx --bundle --format=esm --jsx=automatic --minify --define:process.env.NODE_ENV=\\\"production\\\" --outfile=js/gradient-blinds.bundle.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "matter-js": "^0.20.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2"
+  }
+}
