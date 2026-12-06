@@ -14,22 +14,45 @@ if(film&&video){
   let wheelGestureTimer=0;
   let wheelGestureDirection=0;
   let mobileCanvasContext=null;
-  let mobileFrameSheets=[];
+  const mobileFrameSheets=new Map();
   const MOBILE_FRAME_COUNT=100;
-  const FRAMES_PER_SHEET=20;
-  const FRAME_COLUMNS=5;
-  const FRAME_WIDTH=360;
-  const FRAME_HEIGHT=640;
+  const FRAMES_PER_SHEET=4;
+  const MOBILE_FRAME_SHEET_COUNT=25;
+  const FRAME_COLUMNS=2;
+  const FRAME_WIDTH=1080;
+  const FRAME_HEIGHT=1916;
+  const loadMobileFrameSheet=index=>{
+    if(index<0||index>=MOBILE_FRAME_SHEET_COUNT)return null;
+    let image=mobileFrameSheets.get(index);
+    if(image)return image;
+    image=new Image();
+    mobileFrameSheets.set(index,image);
+    image.onload=()=>drawMobileFrame(progress);
+    image.onerror=()=>{if(mobileFrameSheets.get(index)===image)mobileFrameSheets.delete(index);};
+    image.src=`assets/home-scroll-1080-${String(index+1).padStart(2,'0')}.webp?v=20261207-03`;
+    return image;
+  };
+  const trimMobileFrameSheets=(currentIndex,nextIndex)=>{
+    mobileFrameSheets.forEach((image,index)=>{
+      if(index===currentIndex||index===nextIndex)return;
+      mobileFrameSheets.delete(index);
+      image.src='';
+    });
+  };
   const drawMobileFrame=amount=>{
-    if(!touchDevice||!mobileCanvasContext||!mobileFrameSheets.length)return;
+    if(!touchDevice||!mobileCanvasContext)return;
     const frameIndex=Math.min(MOBILE_FRAME_COUNT-1,Math.max(0,Math.round(amount*(MOBILE_FRAME_COUNT-1))));
     const sheetIndex=Math.floor(frameIndex/FRAMES_PER_SHEET);
-    const sheet=mobileFrameSheets[sheetIndex];
-    if(!sheet?.complete||!sheet.naturalWidth)return;
-    const localIndex=frameIndex%FRAMES_PER_SHEET;
-    const sx=(localIndex%FRAME_COLUMNS)*FRAME_WIDTH;
-    const sy=Math.floor(localIndex/FRAME_COLUMNS)*FRAME_HEIGHT;
-    mobileCanvasContext.drawImage(sheet,sx,sy,FRAME_WIDTH,FRAME_HEIGHT,0,0,mobileCanvas.width,mobileCanvas.height);
+    const sheet=loadMobileFrameSheet(sheetIndex);
+    const nextSheetIndex=sheetIndex+1<MOBILE_FRAME_SHEET_COUNT?sheetIndex+1:-1;
+    trimMobileFrameSheets(sheetIndex,nextSheetIndex);
+    if(sheet?.complete&&sheet.naturalWidth){
+      const localIndex=frameIndex%FRAMES_PER_SHEET;
+      const sx=(localIndex%FRAME_COLUMNS)*FRAME_WIDTH;
+      const sy=Math.floor(localIndex/FRAME_COLUMNS)*FRAME_HEIGHT;
+      mobileCanvasContext.drawImage(sheet,sx,sy,FRAME_WIDTH,FRAME_HEIGHT,0,0,mobileCanvas.width,mobileCanvas.height);
+    }
+    if(nextSheetIndex>=0)loadMobileFrameSheet(nextSheetIndex);
   };
   if(touchDevice&&mobileCanvas){
     video.pause();
@@ -37,12 +60,7 @@ if(film&&video){
     video.querySelector('source')?.remove();
     video.load();
     mobileCanvasContext=mobileCanvas.getContext('2d',{alpha:false});
-    mobileFrameSheets=Array.from({length:5},(_,index)=>{
-      const image=new Image();
-      image.onload=()=>drawMobileFrame(progress);
-      image.src=`assets/home-scroll-frames-${String(index+1).padStart(2,'0')}.webp?v=20261207-01`;
-      return image;
-    });
+    drawMobileFrame(progress);
   }
   let autoScrollToProjects=false;
   const revealLines=[...film.querySelectorAll('[data-scroll-reveal]')];
