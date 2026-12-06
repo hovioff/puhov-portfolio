@@ -150,3 +150,15 @@ body.catalog-page[data-catalog-mode="home"] #workGrid .home-project-card{transfo
 /* Home project feed spans the viewport, independent of catalog side padding. */
 body.catalog-page[data-catalog-mode="home"] #workGrid{position:relative!important;left:50%!important;width:100vw!important;max-width:none!important;margin:0 0 0 -50vw!important;padding:0!important;}
 body.catalog-page[data-catalog-mode="home"] #workGrid .home-project-card{width:100%!important;max-width:none!important;margin-left:0!important;margin-right:0!important;}
+
+
+/* Mobile homepage: tighten the stats block and remove end-of-page bounce space. */
+@media(max-width:600px){
+  .home-gradient-band{height:auto!important;min-height:0!important;justify-content:flex-start!important;gap:26px!important;padding:36px 20px 34px!important}
+  .home-about-title{margin:0!important}
+  .home-about-stats{gap:18px 14px!important}
+  .home-about-stat{gap:5px!important}
+}
+body.home-page,body.home-page main,body.home-page .home-catalog,body.home-page #workGrid{margin-bottom:0!important;padding-bottom:0!important}
+body.home-page{overscroll-behavior-y:none}
+body.home-page .all-projects-tile{margin-bottom:0!important}
