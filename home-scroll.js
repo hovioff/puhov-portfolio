@@ -6,11 +6,6 @@ if(film&&video){
   if(touchDevice&&video.dataset.mobileSrc){
     video.muted=true;
     video.autoplay=true;
-    video.addEventListener('loadeddata',()=>{
-      video.pause();
-      if(video.currentTime>0.04)video.currentTime=0;
-      scheduleSeek();
-    },{once:true});
     video.src=video.dataset.mobileSrc;
     video.load();
   }
@@ -19,10 +14,24 @@ if(film&&video){
   let frame=0;
   let lastFrameTime=0;
   let lastTouchY=null;
-  let videoPrimed=!touchDevice;
+  let mobileGestureActive=false;
+  let pauseAfterSeek=false;
   let autoScrollToProjects=false;
   const revealLines=[...film.querySelectorAll('[data-scroll-reveal]')];
   const scrubDistance=()=>touchDevice?Math.max(280,Math.min(420,window.innerHeight*.48)):Math.max(1400,window.innerHeight*2.6);
+
+  if(touchDevice){
+    video.addEventListener('playing',()=>{
+      if(mobileGestureActive)return;
+      const pauseInitialFrame=()=>{
+        if(mobileGestureActive)return;
+        video.pause();
+        scheduleSeek();
+      };
+      if('requestVideoFrameCallback'in video)video.requestVideoFrameCallback(pauseInitialFrame);
+      else setTimeout(pauseInitialFrame,80);
+    },{once:true});
+  }
 
   const settleVideoProgress=now=>{
     frame=0;
@@ -42,12 +51,17 @@ if(film&&video){
       line.style.transform=`translateY(${(1-amount)*9}px)`;
     });
 
-    if(progress!==targetProgress){
+    const timeIsSettled=!video.seeking&&Math.abs(video.currentTime-targetTime)<1/30;
+    if(progress!==targetProgress||!timeIsSettled){
       frame=requestAnimationFrame(settleVideoProgress);
       return;
     }
 
     lastFrameTime=0;
+    if(touchDevice&&pauseAfterSeek){
+      video.pause();
+      pauseAfterSeek=false;
+    }
     if(autoScrollToProjects&&progress===1&&!video.seeking&&Math.abs(video.currentTime-targetTime)<1/60){
       autoScrollToProjects=false;
       requestAnimationFrame(()=>document.querySelector('#projects')?.scrollIntoView({
@@ -69,21 +83,6 @@ if(film&&video){
     targetProgress=Math.max(0,Math.min(1,targetProgress+direction*consumed/scrubDistance()));
     scheduleSeek();
     return distance-consumed;
-  };
-
-  const primeVideoDecoder=()=>{
-    if(videoPrimed)return;
-    videoPrimed=true;
-    const initialTime=video.currentTime||0;
-    video.play().then(()=>{
-      const stopPreview=()=>{
-        video.pause();
-        if(progress===0&&targetProgress===0)video.currentTime=initialTime;
-        scheduleSeek();
-      };
-      if('requestVideoFrameCallback'in video)video.requestVideoFrameCallback(stopPreview);
-      else setTimeout(stopPreview,50);
-    }).catch(()=>{});
   };
 
   video.addEventListener('loadedmetadata',scheduleSeek,{once:true});
@@ -111,7 +110,11 @@ if(film&&video){
 
   window.addEventListener('touchstart',event=>{
     lastTouchY=event.touches[0]?.clientY??null;
-    if(film.contains(event.target))primeVideoDecoder();
+    if(touchDevice&&film.contains(event.target)){
+      mobileGestureActive=true;
+      pauseAfterSeek=false;
+      if(video.paused)video.play().catch(()=>{});
+    }
   },{passive:true});
 
   window.addEventListener('touchmove',event=>{
@@ -127,7 +130,15 @@ if(film&&video){
     scrubBy(delta);
   },{passive:false});
 
-  window.addEventListener('touchend',()=>{lastTouchY=null;},{passive:true});
+  const finishMobileGesture=()=>{
+    lastTouchY=null;
+    if(!touchDevice||!mobileGestureActive)return;
+    mobileGestureActive=false;
+    pauseAfterSeek=true;
+    scheduleSeek();
+  };
+  window.addEventListener('touchend',finishMobileGesture,{passive:true});
+  window.addEventListener('touchcancel',finishMobileGesture,{passive:true});
 
   window.addEventListener('keydown',event=>{
     const atTop=window.scrollY<=1;
