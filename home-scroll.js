@@ -13,46 +13,71 @@ if(film&&video){
   let wheelGestureScrubbed=false;
   let wheelGestureTimer=0;
   let wheelGestureDirection=0;
+  let sharpFrameTimer=0;
   let mobileCanvasContext=null;
   const mobileFrameSheets=new Map();
+  const sharpFrameSheets=new Map();
   const MOBILE_FRAME_COUNT=100;
-  const FRAMES_PER_SHEET=4;
-  const MOBILE_FRAME_SHEET_COUNT=25;
-  const FRAME_COLUMNS=2;
-  const FRAME_WIDTH=1080;
-  const FRAME_HEIGHT=1916;
-  const loadMobileFrameSheet=index=>{
-    if(index<0||index>=MOBILE_FRAME_SHEET_COUNT)return null;
-    let image=mobileFrameSheets.get(index);
+  const PREVIEW_FRAMES_PER_SHEET=10;
+  const PREVIEW_SHEET_COUNT=10;
+  const SHARP_FRAMES_PER_SHEET=4;
+  const SHARP_SHEET_COUNT=25;
+  const loadFrameSheet=(index,sharp=false)=>{
+    const sheets=sharp?sharpFrameSheets:mobileFrameSheets;
+    const sheetCount=sharp?SHARP_SHEET_COUNT:PREVIEW_SHEET_COUNT;
+    if(index<0||index>=sheetCount)return null;
+    let image=sheets.get(index);
     if(image)return image;
     image=new Image();
-    mobileFrameSheets.set(index,image);
-    image.onload=()=>drawMobileFrame(progress);
-    image.onerror=()=>{if(mobileFrameSheets.get(index)===image)mobileFrameSheets.delete(index);};
-    image.src=`assets/home-scroll-1080-${String(index+1).padStart(2,'0')}.webp?v=20261207-03`;
+    image.decoding='async';
+    sheets.set(index,image);
+    image.onload=async()=>{
+      try{await image.decode();}catch{}
+      if(sheets.get(index)!==image)return;
+      if(sharp){if(progress===targetProgress)drawSharpFrame(progress);}
+      else drawMobileFrame(progress);
+    };
+    image.onerror=()=>{if(sheets.get(index)===image)sheets.delete(index);};
+    image.src=sharp
+      ?`assets/home-scroll-1080-${String(index+1).padStart(2,'0')}.webp?v=20261207-03`
+      :`assets/home-scroll-frames-${String(index+1).padStart(2,'0')}.webp?v=20261207-02`;
     return image;
   };
-  const trimMobileFrameSheets=(currentIndex,nextIndex)=>{
-    mobileFrameSheets.forEach((image,index)=>{
+  const trimFrameSheets=(sheets,currentIndex,nextIndex)=>{
+    sheets.forEach((image,index)=>{
       if(index===currentIndex||index===nextIndex)return;
-      mobileFrameSheets.delete(index);
+      sheets.delete(index);
       image.src='';
     });
   };
-  const drawMobileFrame=amount=>{
+  const drawFrame=(amount,sharp=false)=>{
     if(!touchDevice||!mobileCanvasContext)return;
     const frameIndex=Math.min(MOBILE_FRAME_COUNT-1,Math.max(0,Math.round(amount*(MOBILE_FRAME_COUNT-1))));
-    const sheetIndex=Math.floor(frameIndex/FRAMES_PER_SHEET);
-    const sheet=loadMobileFrameSheet(sheetIndex);
-    const nextSheetIndex=sheetIndex+1<MOBILE_FRAME_SHEET_COUNT?sheetIndex+1:-1;
-    trimMobileFrameSheets(sheetIndex,nextSheetIndex);
+    const framesPerSheet=sharp?SHARP_FRAMES_PER_SHEET:PREVIEW_FRAMES_PER_SHEET;
+    const columns=sharp?2:5;
+    const width=sharp?1080:720;
+    const height=sharp?1916:1278;
+    const sheets=sharp?sharpFrameSheets:mobileFrameSheets;
+    const sheetIndex=Math.floor(frameIndex/framesPerSheet);
+    const sheet=loadFrameSheet(sheetIndex,sharp);
+    const sheetCount=sharp?SHARP_SHEET_COUNT:PREVIEW_SHEET_COUNT;
+    const nextSheetIndex=sheetIndex+1<sheetCount?sheetIndex+1:-1;
+    trimFrameSheets(sheets,sheetIndex,nextSheetIndex);
     if(sheet?.complete&&sheet.naturalWidth){
-      const localIndex=frameIndex%FRAMES_PER_SHEET;
-      const sx=(localIndex%FRAME_COLUMNS)*FRAME_WIDTH;
-      const sy=Math.floor(localIndex/FRAME_COLUMNS)*FRAME_HEIGHT;
-      mobileCanvasContext.drawImage(sheet,sx,sy,FRAME_WIDTH,FRAME_HEIGHT,0,0,mobileCanvas.width,mobileCanvas.height);
+      const localIndex=frameIndex%framesPerSheet;
+      const sx=(localIndex%columns)*width;
+      const sy=Math.floor(localIndex/columns)*height;
+      mobileCanvasContext.drawImage(sheet,sx,sy,width,height,0,0,mobileCanvas.width,mobileCanvas.height);
     }
-    if(nextSheetIndex>=0)loadMobileFrameSheet(nextSheetIndex);
+    if(nextSheetIndex>=0)loadFrameSheet(nextSheetIndex,sharp);
+  };
+  const drawMobileFrame=amount=>drawFrame(amount,false);
+  const drawSharpFrame=amount=>drawFrame(amount,true);
+  const scheduleSharpFrame=amount=>{
+    window.clearTimeout(sharpFrameTimer);
+    sharpFrameTimer=window.setTimeout(()=>{
+      if(progress===targetProgress)drawSharpFrame(progress);
+    },120);
   };
   if(touchDevice&&mobileCanvas){
     video.pause();
@@ -64,14 +89,14 @@ if(film&&video){
   }
   let autoScrollToProjects=false;
   const revealLines=[...film.querySelectorAll('[data-scroll-reveal]')];
-  const scrubDistance=()=>touchDevice?Math.max(280,Math.min(420,window.innerHeight*.48)):Math.max(1400,window.innerHeight*2.6);
+  const scrubDistance=()=>touchDevice?Math.max(120,Math.min(180,window.innerHeight*.22)):Math.max(1400,window.innerHeight*2.6);
 
   const settleVideoProgress=now=>{
     frame=0;
     if(!touchDevice&&(!Number.isFinite(video.duration)||video.duration<=0))return;
     const elapsed=lastFrameTime?Math.min(64,now-lastFrameTime):16;
     lastFrameTime=now;
-    const blend=1-Math.exp(-elapsed/180);
+    const blend=1-Math.exp(-elapsed/(touchDevice?190:180));
     progress+=(targetProgress-progress)*blend;
     if(Math.abs(targetProgress-progress)<.0008)progress=targetProgress;
 
@@ -92,6 +117,7 @@ if(film&&video){
     }
 
     lastFrameTime=0;
+    if(touchDevice)scheduleSharpFrame(progress);
     if(autoScrollToProjects&&progress===1&&!video.seeking&&Math.abs(video.currentTime-targetTime)<1/60){
       autoScrollToProjects=false;
       requestAnimationFrame(()=>document.querySelector('#projects')?.scrollIntoView({
