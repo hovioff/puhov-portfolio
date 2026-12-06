@@ -8,26 +8,26 @@
   <meta name="referrer" content="no-referrer">
   <meta name="description" content="Обсудить дизайн-проект с Кириллом Пуховым">
   <title>Обсудить проект — Пухов Кирилл</title>
-  <link rel="stylesheet" href="styles.css?v=20261122-74">
+  <link rel="stylesheet" href="styles.css?v=20261206-12">
   <script defer src="js/telegram-app.js?v=20261116-08"></script>
-  <script defer src="js/contact.js?v=20261116-11"></script>
+  <script defer src="js/contact.js?v=20261206-03"></script>
   <script type="module" src="js/contact-typography.js?v=20261122-02"></script>
   <script defer src="js/step-progress.js?v=20261122-01"></script>
 
   <script type="module" src="js/promo-cards.js?v=20261122-12"></script>
   <link rel="stylesheet" href="motion.css?v=20261116-41">
-  <script defer src="js/read-along.js?v=20261122-01"></script>
+  <script defer src="js/read-along.js?v=20261206-01"></script>
   <link rel="preload" href="assets/fonts/onest-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/onest-latin.woff2" as="font" type="font/woff2" crossorigin>
 </head>
-<body class="contact-page">
+<body class="contact-page promo-cards-hidden">
   <div class="site-scroll-veil" aria-hidden="true"></div>
   <main class="contact-shell">
     <header class="contact-header">
       <a class="contact-back" href="index.html" aria-label="Назад к работам"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19 12H5m7 7-7-7 7-7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
     </header>
     <section class="contact-card" aria-labelledby="contactTitle">
-      <h1 id="contactTitle" class="read-along" data-read-along="contact">Сделаем визуал, который помогает продавать</h1>
+      <h1 id="contactTitle" class="contact-title-lines"><span class="contact-title-line">Сделаем</span><span class="contact-title-line">визуал,</span><span class="contact-title-line">который</span><span class="contact-title-line">помогает</span><span class="contact-title-line">продавать</span></h1>
       <p class="contact-lead" id="contactLead">Я изучу продукт, аудиторию и конкурентов, затем предложу направление и соберу дизайн под задачу.</p>
       <div class="contact-switch" role="group" aria-label="Состояние дизайна">
         <button class="contact-switch-button is-active" type="button" data-design-state="no-design" aria-pressed="true">Дизайна ещё нет</button>
@@ -38,9 +38,9 @@
         <textarea id="projectBrief" name="brief" rows="2" placeholder="Например: карточки товара или рекламные слайды"></textarea>
         <button class="contact-submit" type="submit" id="contactSubmit">Рассказать о товаре</button>
       </form>
-      <section class="contact-process" aria-labelledby="processTitle">
+      <section class="contact-process" aria-label="Этапы работы">
         <div class="contact-process-heading">
-          <h2 id="processTitle">Как будем работать</h2>
+          
           <div class="step-progress" id="stepProgress" aria-label="Этапы работы">
             <div class="step-progress-track" aria-hidden="true">
               <span class="step-progress-bar" id="stepProgressBar"></span>
@@ -69,6 +69,7 @@
       <a class="telegram-button" id="telegramLink" href="https://t.me/k_puhov" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.6 4.3 18.4 20c-.24 1.1-.87 1.37-1.76.86l-4.86-3.58-2.35 2.26c-.26.26-.48.48-.98.48l.35-4.95 9.02-8.15c.39-.35-.08-.55-.6-.2L6.07 13.8 1.3 12.3c-1.04-.33-1.06-1.04.22-1.55L20.2 3.6c.87-.32 1.63.2 1.4.7Z"/></svg><span>Написать в Telegram</span></a>
     </section>
   </div>
+
 </body>
 </html>
 

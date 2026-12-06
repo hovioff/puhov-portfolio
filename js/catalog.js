@@ -1,6 +1,8 @@
-import {getPortfolio,escapeHTML,displayProjectImageCount,countProjectImages} from './data.js?v=20261117-01';
+import {getPortfolio,escapeHTML,displayProjectImageCount,countProjectImages} from './data.js?v=20261122-02';
 import {polishTypography} from './typography.js?v=20261115-01';
 import {renderPromoCards} from './promo-cards.js?v=20261121-02';
+import {mountDriftWall} from './drift-wall.bundle.js?v=20261206-19';
+import {mountGradientBlinds} from './gradient-blinds.bundle.js?v=20261207-02';
 
 
 const grid=document.querySelector('#workGrid');
@@ -9,6 +11,7 @@ const tabs=document.querySelector('#typeTabs');
 const empty=document.querySelector('#emptyState');
 const searchInput=document.querySelector('#projectSearch');
 const loadingMessage=document.querySelector('#catalogLoading');
+const isHomeCatalog=document.body.dataset.catalogMode==='home';
 let searchToggle=null;
 const searchPanel=document.querySelector('#catalogSearchPanel');
 const portfolioHeading=document.querySelector('[data-read-along="portfolio"]');
@@ -19,7 +22,7 @@ function russianPlural(value,one,few,many){
 function animatePortfolioCount(caseCount,slideCount){
   if(!portfolioHeading)return;
   const cases=Math.max(0,Number(caseCount)||0),slides=Math.max(0,Number(slideCount)||0);
-  portfolioHeading.textContent=`В портфолио уже ${cases} ${russianPlural(cases,'кейс','кейса','кейсов')}, в которых ${slides} ${russianPlural(slides,'слайд','слайда','слайдов')}!`;
+  portfolioHeading.textContent=`В портфолио уже ${cases} ${russianPlural(cases,'кейс','кейса','кейсов')},\nв которых ${slides} ${russianPlural(slides,'слайд','слайда','слайдов')}!`;
   window.readAlong?.refresh(portfolioHeading);
 }
 
@@ -27,7 +30,7 @@ const CATALOG_STATE_KEY='puhov-portfolio:catalog-state';
 const RETURN_TO_CATALOG_KEY='puhov-portfolio:return-to-catalog';
 function readCatalogState(){try{return JSON.parse(sessionStorage.getItem(CATALOG_STATE_KEY)||'{}');}catch{return{};}}
 const savedCatalogState=readCatalogState();
-let activeType=savedCatalogState.activeType||'all';const activeCategories=new Set(savedCatalogState.categories||[]);let activeSearch=savedCatalogState.search||'';let data;
+let activeType=isHomeCatalog?'all':savedCatalogState.activeType||'all';const activeCategories=new Set(isHomeCatalog?[]:savedCatalogState.categories||[]);let restoreCatalogSearch=false;try{restoreCatalogSearch=!isHomeCatalog&&sessionStorage.getItem(RETURN_TO_CATALOG_KEY)==='1';}catch{}let activeSearch=restoreCatalogSearch?(savedCatalogState.search||''):'';let data;
 function saveCatalogState(){try{sessionStorage.setItem(CATALOG_STATE_KEY,JSON.stringify({activeType,categories:[...activeCategories],search:activeSearch,scrollY:window.scrollY}));}catch{}}
 const typeName=id=>data.types.find(type=>type.id===id)?.name||({products:'Карточки товаров',banners:'Экспресс-баннеры','vk-groups':'Группы ВК'}[id]||id);
 const categoryName=id=>data.categories.find(category=>category.id===id)?.name||id;
@@ -52,8 +55,24 @@ function dateValue(value=''){
   const parsed=Date.parse(raw);if(Number.isFinite(parsed))return parsed;
   const year=raw.match(/(?:19|20)\d{2}/);return year?new Date(+year[0],0,1).getTime():0;
 }
-let sortedProjects=[];let projectsById=new Map();
+let sortedProjects=[];let catalogProjects=[];let projectsById=new Map();let catalogHasDrawn=false;
+let driftWallUnmount=null;
+let allProjectsGradientUnmount=null;
 const trackRuns=new WeakMap();const imageObservers=new WeakMap();const activeImageObservers=new Set();const imageLoadGuards=new WeakMap();
+let carouselActivityFrame=0;
+function updateCatalogCarouselActivity(){
+  carouselActivityFrame=0;
+  const candidates=[...grid.querySelectorAll('.carousel-window')].filter(viewport=>viewport.querySelector('[data-carousel],[data-drift-wall],.drift-wall'));
+  if(document.hidden){candidates.forEach(viewport=>viewport.classList.remove('is-carousel-active'));return;}
+  const center=window.innerHeight/2;let active=null,best=Infinity,visibleWall=null;
+  for(const viewport of candidates){const rect=viewport.getBoundingClientRect();if(rect.bottom<=0||rect.top>=window.innerHeight)continue;if(viewport.querySelector('[data-drift-wall],.drift-wall')){visibleWall=viewport;break;}const distance=Math.abs((rect.top+rect.bottom)/2-center);if(distance<best){best=distance;active=viewport;}}
+  if(visibleWall)active=visibleWall;
+  candidates.forEach(viewport=>viewport.classList.toggle('is-carousel-active',viewport===active));
+}
+function scheduleCatalogCarouselActivity(){if(!carouselActivityFrame)carouselActivityFrame=requestAnimationFrame(updateCatalogCarouselActivity);}
+window.addEventListener('scroll',scheduleCatalogCarouselActivity,{passive:true});
+window.addEventListener('resize',scheduleCatalogCarouselActivity,{passive:true});
+document.addEventListener('visibilitychange',scheduleCatalogCarouselActivity);
 function drawTypes(){
   tabs.innerHTML='<span class="segment-indicator" aria-hidden="true"></span><button type="button" class="segment search-toggle" id="searchToggle" aria-label="Открыть поиск" aria-expanded="false" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.3"></circle><path d="m16 16 4.2 4.2"></path></svg></button>'+[{id:'all',name:'Общая лента'},...data.types].map(type=>`<button type="button" class="segment${type.id===activeType?' is-active':''}" data-type="${escapeHTML(type.id)}" aria-pressed="${String(type.id===activeType)}">${escapeHTML(type.name)}</button>`).join('');
   searchToggle=tabs.querySelector('#searchToggle');
@@ -68,8 +87,8 @@ function moveTypeIndicator(center=false){
   if(center)active.scrollIntoView({behavior:'smooth',block:'nearest',inline:'center'});
   const tabsRect=tabs.getBoundingClientRect(),activeRect=active.getBoundingClientRect();
   const x=activeRect.left-tabsRect.left+tabs.scrollLeft-tabs.clientLeft;
-  indicator.style.left=`${x}px`;
   indicator.style.width=`${activeRect.width}px`;
+  indicator.style.setProperty('--indicator-x',`${x}px`);
 }
 function drawFilters(){
   if(activeType==='all'){
@@ -78,11 +97,17 @@ function drawFilters(){
     filters.hidden=true;
     return;
   }
-  const available=[...new Set(sortedProjects.filter(project=>project.type===activeType).map(project=>project.category).filter(Boolean))];
+  const available=[...new Set(catalogProjects.filter(project=>project.type===activeType).map(project=>project.category).filter(Boolean))];
   for(const key of activeCategories)if(!available.includes(key))activeCategories.delete(key);
   filters.innerHTML=available.map(key=>`<button class="category-chip" type="button" data-filter="${escapeHTML(key)}" aria-pressed="${String(activeCategories.has(key))}">${escapeHTML(categoryName(key))}</button>`).join('');
   filters.setAttribute('aria-label','Подкатегории');
   filters.hidden=!available.length;
+}
+function productWallItems(){return sortedProjects.filter(project=>project.type==='products').flatMap(project=>(project.slides||[]).map(slide=>({image:slide.previewSrc||slide.src,title:slide.alt||project.title,href:`project.html?id=${encodeURIComponent(project.id)}&from=projects`}))).filter(item=>item.image);}
+function fillProductWall(){const source=productWallItems();if(!source.length)return[];const uniqueCount=Math.min(18,source.length),pool=uniqueCount===source.length?source:Array.from({length:uniqueCount},(_,i)=>source[Math.round(i*(source.length-1)/(uniqueCount-1))]);return Array.from({length:Math.max(45,pool.length)},(_,i)=>pool[i%pool.length]);}
+function allProjectsTile(stackIndex=0){
+  const stackTop=10+Math.min(stackIndex,7)*9;
+  return `<article class="work-block all-projects-tile" style="--stack-index:${stackIndex};--stack-top:${stackTop}px" role="link" tabindex="0" aria-label="Посмотреть все проекты"><div class="all-projects-gradient" data-all-projects-gradient aria-hidden="true"></div><div class="carousel-window all-projects-preview"><div class="drift-wall-mount" data-drift-wall></div></div><div class="all-projects-copy"><h2>Посмотрите все проекты</h2><a class="all-projects-link" href="projects.html" aria-label="Посмотреть все проекты">Все проекты <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13m-5-5 5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div></article>`;
 }
 function safePlaceholder(value=''){return /^data:image\/(?:webp|png);base64,[A-Za-z0-9+/=]+$/.test(value)?escapeHTML(value):'';}
 const SEARCH_GROUPS=[['карточка','карточки','товар','товары','маркетплейс','wildberries','ozon'],['баннер','баннеры','экспресс','авито','avito'],['группа','группы','сообщество','вк','vk'],['сайт','лендинг','веб','web','website'],['дизайн','дизайнер','оформление','визуал']];
@@ -95,18 +120,20 @@ function tokenDistanceOne(a,b){if(a===b)return true;if(Math.abs(a.length-b.lengt
 function expandSearchTerm(token){const variants=new Set([token,stemSearchToken(token),...keyboardVariant(token)]);for(const group of SEARCH_GROUPS)if(group.includes(token)||group.some(item=>stemSearchToken(item)===stemSearchToken(token)))for(const item of group)variants.add(item);return [...variants].filter(Boolean);}
 function searchScore(project,query){if(!query)return 1;const fields=[project.title,categoryName(project.category),typeName(project.type)].map(normalizeSearch).join(' '),haystack=normalizeSearch(fields),words=[...new Set(haystack.split(/\s+/).filter(Boolean))],terms=normalizeSearch(query).split(/\s+/).filter(word=>word&&!SEARCH_STOP.has(word));if(!terms.length)return haystack.includes(normalizeSearch(query))?1:0;let score=0;for(const term of terms){const expanded=expandSearchTerm(term);let best=0;for(const word of words){if(expanded.includes(word)){best=Math.max(best,word===term?8:5);continue;}if(expanded.some(candidate=>candidate.length>=3&&word.startsWith(candidate)))best=Math.max(best,4);else if(expanded.some(candidate=>tokenDistanceOne(candidate,word)))best=Math.max(best,2);}if(!best)return 0;score+=best;}if(haystack.includes(normalizeSearch(query)))score+=8;return score;}
 function card(project,cardIndex=0){
+  const homeProjectClass=isHomeCatalog?' home-project-card':'';
   const slides=project.slides||[];
+  const projectHref=`project.html?id=${encodeURIComponent(project.id)}${isHomeCatalog?'':'&from=projects'}`;
   const badge=activeType==='all'?`<span class="work-type-badge" data-work-type="${escapeHTML(project.type)}">${escapeHTML(typeName(project.type))}</span>`:'';
   const mainCarousel=project.blocks?.find(block=>block.type==='carousel'),isSquare=mainCarousel?.format==='square'||mainCarousel?.format==='avito';
   const aspect=isSquare?'1 / 1':project.type==='banners'?'1280 / 920':'808 / 632';
   const orderedSlides=slides.length>1?[slides[slides.length-1],...slides.slice(0,-1)]:slides;
-  if(!slides.length)return `<a class="work-block" style="--card-index:${Math.min(cardIndex,8)}" href="project.html?id=${encodeURIComponent(project.id)}"><div class="carousel-window catalog-static-window" style="--carousel-aspect:${aspect}"></div><div class="block-caption"><div class="block-copy"><h2 class="block-title">${escapeHTML(project.title)}</h2></div><span class="slide-count"><b>${displayProjectImageCount(project)}</b></span></div></a>`;
-  const group=(duplicate=false)=>`<div class="track-set${duplicate?' track-set-repeat':''}"${duplicate?' aria-hidden="true"':''}>${orderedSlides.map((slide,index)=>{const near=index%2===1,wide=project.type==='banners',progress=index/Math.max(1,orderedSlides.length-1),drift=wide?(near?'-5px':'8px'):`-${2+progress*16}px`,cycle=54-progress*48,loading=duplicate||index>2?'lazy':'eager',priority=!duplicate&&cardIndex===0&&index===0?'high':'auto';return`<div class="slide" style="--depth:${index+1};--reveal-order:${index+(duplicate?slides.length:0)};--depth-z:${wide?(near?'12px':'-7px'):(near?'16px':'-9px')};--depth-yaw:${near?'-1.4deg':'1deg'};--depth-scale:${wide?(near?'1.012':'.994'):(near?'1.022':'.986')};--shadow-y:${wide?(near?'4px':'1px'):(near?'5px':'2px')};--shadow-blur:${wide?(near?'9px':'4px'):(near?'11px':'6px')};--shadow-alpha:${wide?(near?'.15':'.08'):(near?'.18':'.11')};--float-duration:${cycle}s;--float-delay:0s;animation-duration:${cycle}s!important;--drift-x:${drift};--drift-y:${wide?(near?'-0.8px':'0.7px'):`${.4+progress*3.6}px`}"><img src="${escapeHTML(slide.previewSrc||slide.src)}" data-placeholder="${safePlaceholder(slide.placeholder)}" alt="${duplicate?'':escapeHTML(slide.alt||project.title)}" loading="${loading}" fetchpriority="${priority}" decoding="async"></div>`;}).join('')}</div>`;
-  return `<a class="work-block" style="--card-index:${Math.min(cardIndex,8)}" href="project.html?id=${encodeURIComponent(project.id)}" aria-label="Открыть проект «${escapeHTML(project.title)}"><div class="carousel-window${project.type==='banners'?' is-banner-carousel':''}${isSquare?' is-square-carousel':''}" style="--carousel-aspect:${aspect}">${threeDSkeleton}<div class="track${slides.length<2?' is-static':''}" data-carousel="${escapeHTML(project.id)}">${group()}</div>${badge}</div><div class="block-caption"><div class="block-copy"><h2 class="block-title">${escapeHTML(project.title)}</h2></div><span class="slide-count"><b>${displayProjectImageCount(project)}</b><img class="photo-count-icon" src="assets/photo-icon.png" alt="" aria-hidden="true" width="14" height="14" loading="eager" decoding="async"></span></div></a>`;
+  if(!slides.length)return `<a class="work-block${homeProjectClass}" style="--card-index:${Math.min(cardIndex,8)};--stack-index:${cardIndex};--stack-top:${10+Math.min(cardIndex,7)*9}px}" href="${projectHref}"><div class="carousel-window catalog-static-window" style="--carousel-aspect:${aspect}"></div><div class="block-caption"><div class="block-copy"><h2 class="block-title">${escapeHTML(project.title)}</h2></div><span class="slide-count"><b>${displayProjectImageCount(project)}</b></span></div></a>`;
+  const group=(duplicate=false)=>`<div class="track-set${duplicate?' track-set-repeat':''}"${duplicate?' aria-hidden="true"':''}>${orderedSlides.map((slide,index)=>{const near=index%2===1,wide=project.type==='banners',progress=index/Math.max(1,orderedSlides.length-1),drift=wide?(near?'-5px':'8px'):`-${2+progress*16}px`,cycle=54-progress*48,floatDelay=catalogHasDrawn?-(performance.now()/1000%cycle):0,loading=duplicate||index>2?'lazy':'eager',priority=!duplicate&&cardIndex===0&&index===0?'high':'auto';return`<div class="slide${(orderedSlides.length===1||index===1)?' is-focus':''}" style="--depth:${index+1};--reveal-order:${index+(duplicate?slides.length:0)};--depth-z:${wide?(near?'12px':'-7px'):(near?'16px':'-9px')};--depth-yaw:${near?'-1.4deg':'1deg'};--depth-scale:${wide?(near?'1.012':'.994'):(near?'1.022':'.986')};--shadow-y:${wide?(near?'4px':'1px'):(near?'5px':'2px')};--shadow-blur:${wide?(near?'9px':'4px'):(near?'11px':'6px')};--shadow-alpha:${wide?(near?'.15':'.08'):(near?'.18':'.11')};--float-duration:${cycle}s;--float-delay:${floatDelay.toFixed(2)}s;animation-duration:${cycle}s!important;--drift-x:${drift};--drift-y:${wide?(near?'-0.8px':'0.7px'):`${.4+progress*3.6}px`}"><img src="${escapeHTML(slide.previewSrc||slide.src)}" data-placeholder="${safePlaceholder(slide.placeholder)}" alt="${duplicate?'':escapeHTML(slide.alt||project.title)}" loading="${loading}" fetchpriority="${priority}" decoding="async"></div>`;}).join('')}</div>`;
+  return `<a class="work-block${homeProjectClass}" style="--card-index:${Math.min(cardIndex,8)};--stack-index:${cardIndex};--stack-top:${10+Math.min(cardIndex,7)*9}px}" href="${projectHref}" aria-label="Открыть проект «${escapeHTML(project.title)}"><div class="carousel-window${project.type==='banners'?' is-banner-carousel':''}${isSquare?' is-square-carousel':''}" style="--carousel-aspect:${aspect}">${threeDSkeleton}<div class="track${slides.length<2?' is-static':''}" data-carousel="${escapeHTML(project.id)}">${group()}</div>${badge}</div><div class="block-caption"><div class="block-copy"><h2 class="block-title">${escapeHTML(project.title)}</h2></div><span class="slide-count"><b>${displayProjectImageCount(project)}</b><img class="photo-count-icon" src="assets/photo-icon.png" alt="" aria-hidden="true" width="14" height="14" loading="eager" decoding="async"></span></div></a>`;
 }
 const cardAngle=-Math.PI*8/180,pixelsPerSecond=34;
 const revealedCarousels=new WeakSet();
-function revealCarouselOnEntry(viewport){if(!viewport||revealedCarousels.has(viewport)||!viewport.classList.contains('carousel-ready'))return;revealedCarousels.add(viewport);viewport.classList.add('is-scroll-revealing');}
+function revealCarouselOnEntry(viewport){if(!viewport||viewport.dataset.noReveal==='true'||revealedCarousels.has(viewport)||!viewport.classList.contains('carousel-ready'))return;revealedCarousels.add(viewport);viewport.classList.add('is-scroll-revealing');}
 function watchCatalogImage(img){observeScrollImage(img);if(img.dataset.catalogImageWatched==='true')return;img.dataset.catalogImageWatched='true';img.classList.add('is-image-loading');const media=img.closest('.catalog-static-window'),host=img.parentElement,placeholder=img.dataset.placeholder;if(host&&/^data:image\/(?:webp|png);base64,[A-Za-z0-9+/=]+$/.test(placeholder||'')){host.style.backgroundImage=`url(\"${placeholder}\")`;host.style.backgroundSize='cover';host.style.backgroundPosition='center';img.closest('.carousel-window,.hero3d-window,.case-slide-window,.article-image-open,.gallery-item')?.classList.add('has-lqip');}let timer=0;const finish=()=>{clearTimeout(timer);timer=0;img.classList.remove('is-image-loading','is-image-error');img.classList.add('image-ready');if(host)host.style.backgroundImage='';if(media&&img.matches('.catalog-static-preview'))media.classList.add('carousel-ready');},fail=()=>{clearTimeout(timer);timer=0;img.classList.remove('is-image-loading');img.classList.add('is-image-error');if(media&&img.matches('.catalog-static-preview'))media.classList.add('carousel-failed');},armTimeout=()=>{if(!timer&&!img.complete)timer=setTimeout(()=>{timer=0;img.naturalWidth?finish():fail();},30000);};imageLoadGuards.set(img,armTimeout);if(img.complete&&img.naturalWidth){finish();return;}if(img.complete&&img.loading!=='lazy'){fail();return;}if(img.loading!=='lazy')armTimeout();img.addEventListener('load',finish,{once:true});img.addEventListener('error',fail,{once:true});}
 function requestCatalogImage(img){img.loading='eager';imageLoadGuards.get(img)?.();}
 function bindTrackParallax(viewport,track){if(!viewport||!track||track.dataset.parallaxBound==='true')return;track.dataset.parallaxBound='true';let active=false,moved=false,startX=0,startY=0,lastX=0,lastY=0;const setTilt=(x,y)=>{const rect=viewport.getBoundingClientRect(),nx=Math.max(-1,Math.min(1,(x-rect.left)/rect.width*2-1)),ny=Math.max(-1,Math.min(1,(y-rect.top)/rect.height*2-1));track.querySelectorAll('.slide').forEach((slide,index)=>{const depth=Number(slide.style.getPropertyValue('--depth'))||index+1,amount=Math.min(14,8+depth*.75);slide.style.setProperty('--pointer-rotate-y',`${nx*amount}deg`);slide.style.setProperty('--pointer-rotate-x',`${-ny*amount}deg`);slide.style.setProperty('--pointer-z',`${Math.abs(nx)*depth*1.2}px`);});viewport.classList.add('is-pointer-active');};const reset=()=>{active=false;viewport.classList.remove('is-pointer-active');track.querySelectorAll('.slide').forEach(slide=>{slide.style.removeProperty('--pointer-rotate-y');slide.style.removeProperty('--pointer-rotate-x');slide.style.removeProperty('--pointer-z');});};viewport.addEventListener('pointerdown',event=>{if(event.button!==undefined&&event.button!==0)return;active=true;moved=false;startX=lastX=event.clientX;startY=lastY=event.clientY;viewport.classList.add('is-pointer-active');viewport.setPointerCapture?.(event.pointerId);});viewport.addEventListener('pointermove',event=>{if(!active)return;lastX=event.clientX;lastY=event.clientY;if(Math.hypot(lastX-startX,lastY-startY)>8)moved=true;setTilt(lastX,lastY);if(moved&&event.pointerType==='touch')event.preventDefault();},{passive:false});viewport.addEventListener('pointerup',()=>{if(active)reset();});viewport.addEventListener('pointercancel',reset);viewport.addEventListener('lostpointercapture',()=>{if(active)reset();});}
@@ -135,7 +162,7 @@ async function prepareTrack(track,project){
   // One full loop moves opposite to the repeated group's offset, exactly along the card's rotated edge.
   const travelY=-groupY,distance=Math.hypot(groupX,travelY);
   const baseY=-overscan/2+10+startX*Math.tan(cardAngle);
-  track.style.setProperty('--card-angle','-8deg');track.style.setProperty('--travel-x',`${groupX}px`);track.style.setProperty('--travel-y',`${travelY}px`);track.style.setProperty('--base-y',`${baseY}px`);track.style.setProperty('--duration',`${distance/pixelsPerSecond}s`);track.style.left=`${startX}px`;
+  track.style.setProperty('--card-angle','-8deg');track.style.setProperty('--travel-x',`${groupX}px`);track.style.setProperty('--travel-y',`${travelY}px`);track.style.setProperty('--base-y',`${baseY}px`);track.style.setProperty('--duration',`${distance/pixelsPerSecond}s`);if(catalogHasDrawn)track.style.setProperty('animation-delay',`-${(performance.now()/1000%(distance/pixelsPerSecond)).toFixed(2)}s`,'important');else track.style.removeProperty('animation-delay');track.style.left=`${startX}px`;
   imageObservers.get(track)?.disconnect();
   const imageObserver=new IntersectionObserver(entries=>entries.forEach(entry=>{if(!entry.isIntersecting)return;requestCatalogImage(entry.target);imageObserver.unobserve(entry.target);}),{root:viewport,rootMargin:'180px 0px'});
   imageObservers.set(track,imageObserver);activeImageObservers.add(imageObserver);
@@ -152,15 +179,19 @@ let trackObserver,visibilityObserver;const trackQueue=[];let preparingTracks=0;
 function enqueueTrack(track,project){if(track.dataset.preparing==='true'||track.closest('.carousel-window')?.classList.contains('carousel-ready'))return;track.dataset.preparing='true';trackQueue.push({track,project});pumpTrackQueue();}
 function pumpTrackQueue(){while(preparingTracks<2&&trackQueue.length){const {track,project}=trackQueue.shift();if(!track.isConnected){continue;}preparingTracks++;prepareTrack(track,project).catch(error=>{if(track.isConnected){console.warn('Карусель переключена на упрощённый показ:',error);track.classList.add('is-static');track.closest('.carousel-window')?.classList.add('carousel-failed');}}).finally(()=>{preparingTracks--;if(track.isConnected)delete track.dataset.preparing;pumpTrackQueue();});}}
 function draw(){
+  const isCatalogRedraw=catalogHasDrawn;if(isCatalogRedraw)grid.classList.add('has-rendered');
+  driftWallUnmount?.();driftWallUnmount=null;
+  allProjectsGradientUnmount?.();allProjectsGradientUnmount=null;
   trackObserver?.disconnect();visibilityObserver?.disconnect();trackQueue.length=0;activeImageObservers.forEach(observer=>observer.disconnect());activeImageObservers.clear();
   const query=activeSearch.trim().toLocaleLowerCase('ru');
-  const shown=sortedProjects.filter(project=>{
+  const shown=catalogProjects.filter(project=>{
     if(query&&!searchScore(project,query))return false;
     if(activeType!=='all'&&project.type!==activeType)return false;
     if(!activeCategories.size)return true;
     return activeType==='all'?activeCategories.has(project.type):activeCategories.has(project.category);
   });
-  grid.innerHTML=shown.map((project,index)=>card(project,index)).join('');grid.hidden=!shown.length;empty.hidden=!!shown.length;
+  grid.innerHTML=shown.map((project,index)=>card(project,index)).join('')+(isHomeCatalog?allProjectsTile(shown.length):'');if(isHomeCatalog){const allProjects=grid.querySelector('.all-projects-tile');allProjects?.addEventListener('click',event=>{event.preventDefault();window.location.href='projects.html';});allProjects?.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();window.location.href='projects.html';}});}if(isCatalogRedraw)grid.querySelectorAll('.carousel-window').forEach(viewport=>{viewport.dataset.noReveal='true';});catalogHasDrawn=true;grid.hidden=!shown.length;empty.hidden=!!shown.length;scheduleCatalogCarouselActivity();
+  if(isHomeCatalog){const wall=grid.querySelector('[data-drift-wall]'),items=fillProductWall();if(wall&&items.length)driftWallUnmount=mountDriftWall(wall,items);const gradient=grid.querySelector('[data-all-projects-gradient]');if(gradient)allProjectsGradientUnmount=mountGradientBlinds(gradient,{gradientColors:["#55575c","#777a80","#484a4f"],lightColor:"#999ca2",angle:0,blindCount:16,blindMinWidth:42,spotlightRadius:.58,spotlightOpacity:.38,shine:.2,relief:.24,glow:.14,sway:.2,speed:1.1,hoverTilt:.45,clickEffect:"none",interactive:false,idle:"drift",noise:.025,className:"all-projects-gradient-effect"});}
   polishTypography(grid);
   if(portfolioHeading){const total=sortedProjects.reduce((sum,item)=>sum+countProjectImages(item),0);animatePortfolioCount(sortedProjects.length,total);}
   grid.querySelectorAll('.catalog-static-preview,.photo-count-icon,.track img').forEach(watchCatalogImage);
@@ -189,7 +220,7 @@ let fallbackError=null;try{data=await getPortfolio({onFallback:error=>fallbackEr
 try{await renderPromoCards();}catch(error){console.error('Не удалось показать промокарты:',error);}
 
 if(activeType!=='all'&&!data.types.some(type=>type.id===activeType))activeType='all';
-sortedProjects=[...data.projects].sort((a,b)=>dateValue(b.date)-dateValue(a.date)||String(a.id).localeCompare(String(b.id)));projectsById=new Map(sortedProjects.map(project=>[project.id,project]));drawTypes();drawFilters();draw();setCatalogLoading(false);if(searchInput){searchInput.value=activeSearch;if(activeSearch){setSearchOpen(true,false);selectSearchTab(true);requestAnimationFrame(()=>moveTypeIndicator(true));}}
+sortedProjects=[...data.projects].sort((a,b)=>dateValue(b.date)-dateValue(a.date)||String(a.id).localeCompare(String(b.id)));catalogProjects=isHomeCatalog?sortedProjects.slice(0,3):sortedProjects;projectsById=new Map(sortedProjects.map(project=>[project.id,project]));drawTypes();drawFilters();draw();setCatalogLoading(false);if(searchInput){searchInput.value=activeSearch;if(activeSearch){setSearchOpen(true,false);selectSearchTab(true);requestAnimationFrame(()=>moveTypeIndicator(true));}}
 window.dispatchEvent(new Event('portfolio:catalog-ready'));
 
 if(!data.projects.length){empty.textContent=fallbackError?'Не удалось загрузить проекты. Проверьте подключение и попробуйте ещё раз.':'Проекты скоро появятся.';empty.hidden=false;grid.hidden=true;setCatalogLoading(false);}

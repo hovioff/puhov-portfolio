@@ -581,3 +581,12 @@ body.contact-page .read-along-word {
 
 
 
+
+/* Let the glass indicator glide with the active catalog tab. */
+body.catalog-page #typeTabs .segment-indicator{transform:translateX(var(--indicator-x,0px))!important;transition:transform 520ms cubic-bezier(.22,.8,.24,1),width 420ms cubic-bezier(.22,.8,.24,1)!important}
+
+/* The home projects panel should not scale while pressed. */
+.catalog-page #workGrid .work-block.all-projects-tile:active { transform: none !important; }
+
+/* Home project previews stay still as links; only their carousel artwork moves. */
+body.catalog-page[data-catalog-mode="home"] #workGrid > .home-project-card:active{transform:none!important}

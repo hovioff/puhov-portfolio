@@ -29,7 +29,7 @@
       let value = token.word;
       let next = index + 1;
       const isAttachedWord = attachedWords.has(token.word.toLocaleLowerCase('ru'));
-      if ((isAttachedWord || isNumber(token.word)) && tokens[next]) {
+      if ((isAttachedWord || isNumber(token.word)) && tokens[next] && !token.whitespace.includes('\n')) {
         value += tokens[next - 1]?.whitespace || ' ';
         value += tokens[next].word;
         next += 1;
@@ -53,7 +53,14 @@
       word.textContent = value;
       element.append(word);
       state.words.push(word);
-      if (trailingWhitespace) element.append(document.createTextNode(trailingWhitespace));
+      if (trailingWhitespace) {
+        const lineBreaks = (trailingWhitespace.match(/\n/g) || []).length;
+        if (lineBreaks) {
+          for (let count = 0; count < lineBreaks; count += 1) element.append(document.createElement('br'));
+          const afterLastBreak = trailingWhitespace.slice(trailingWhitespace.lastIndexOf('\n') + 1);
+          if (afterLastBreak.trim()) element.append(document.createTextNode(afterLastBreak));
+        } else element.append(document.createTextNode(trailingWhitespace));
+      }
     });
     const highlight = document.createElement('span');
     highlight.className = 'read-along-highlight';

@@ -14,7 +14,7 @@
   };
   const copy = {
     'no-design': {
-      title: 'Сделаем визуал, который помогает продавать',
+      title: ['Сделаем','визуал,','который','помогает','продавать'],
       lead: 'Я изучу продукт, аудиторию и конкурентов, затем предложу направление и соберу дизайн под задачу.',
     points: [],
       label: 'Расскажите о товаре или задаче',
@@ -24,7 +24,7 @@
       processDetail: ['Изучу конкурентов и целевую аудиторию, чтобы понять, как выделить продукт.', 'Предложу визуальные примеры и согласую направление до начала работы.', 'При необходимости соберу структуру дополнительных слайдов и воронку продаж.', 'Оценю объём работ, сроки и стоимость выбранного решения.', 'Создам визуал, покажу логику и доведу материалы до готового результата.']
     },
     'has-design': {
-      title: 'Усилим дизайн, чтобы он работал лучше',
+      title: ['Усилим','дизайн,','чтобы','он работал','лучше'],
       lead: 'Я проверю текущий дизайн, найду точки роста и предложу подходящий вариант: доработку, редизайн или новый концепт.',
       label: 'Расскажите о товаре или задаче',
       placeholder: 'Например: что хочется улучшить в текущем дизайне',
@@ -36,8 +36,7 @@
   const setMode = mode => {
     state.mode = mode;
     const content = copy[mode];
-    state.title.textContent = content.title;
-    requestAnimationFrame(() => window.readAlong?.refresh(state.title));
+    state.title.replaceChildren(...content.title.map(line => { const span = document.createElement('span'); span.className = 'contact-title-line'; span.textContent = line; return span; }));
     state.title.classList.remove('is-changing');
     requestAnimationFrame(() => state.title.classList.add('is-changing'));
     state.lead.textContent = content.lead;

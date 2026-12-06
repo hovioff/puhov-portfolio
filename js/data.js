@@ -32,7 +32,7 @@ export async function getPortfolio({onFallback}={}){
   try{
     const url=new URL(`${SUPABASE_URL}/rest/v1/portfolio_content`);
     url.searchParams.set('select','payload');url.searchParams.set('id','eq.main');
-    const response=await fetch(url,{headers:{apikey:SUPABASE_PUBLISHABLE_KEY,Authorization:`Bearer ${SUPABASE_PUBLISHABLE_KEY}`,Accept:'application/json'},cache:'no-store',signal:AbortSignal.timeout(5000)});
+    const response=await fetch(url,{headers:{apikey:SUPABASE_PUBLISHABLE_KEY,Authorization:`Bearer ${SUPABASE_PUBLISHABLE_KEY}`,Accept:'application/json'},cache:'no-store',signal:AbortSignal.timeout(30000)});
     if(!response.ok)throw new Error(`Supabase read failed (${response.status})`);
     const rows=await response.json();
     return normalise(rows[0]?.payload||await getLocal());
@@ -61,9 +61,9 @@ export async function savePortfolio(data){
   const {error}=await supabase.from('portfolio_content').upsert({id:'main',payload:data,updated_at:new Date().toISOString()});if(error)throw error;return data;
 }
 export async function getPromoCards(){
-  const localCards=async()=>{const local=await getLocal();if(local.promoCards?.length)return local.promoCards;if(cloudEnabled){try{const response=await fetch(`${SUPABASE_URL}/rest/v1/portfolio_content?id=eq.main&select=payload`,{headers:{apikey:SUPABASE_PUBLISHABLE_KEY,Authorization:`Bearer ${SUPABASE_PUBLISHABLE_KEY}`,Accept:'application/json'},cache:'no-store',signal:AbortSignal.timeout(4000)});if(response.ok){const rows=await response.json();return rows[0]?.payload?.promoCards||[];}}catch{}}return [];};
+  const localCards=async()=>{const local=await getLocal();return local.promoCards||[];};
   if(!cloudEnabled)return localCards();
-  try{const url=new URL(`${SUPABASE_URL}/rest/v1/promo_cards`);url.searchParams.set('select','payload');url.searchParams.set('order','position.asc');const response=await fetch(url,{headers:{apikey:SUPABASE_PUBLISHABLE_KEY,Authorization:`Bearer ${SUPABASE_PUBLISHABLE_KEY}`,Accept:'application/json'},cache:'no-store',signal:AbortSignal.timeout(5000)});if(!response.ok)throw new Error(`Supabase promo read failed (${response.status})`);const cards=(await response.json()).map(row=>row.payload).filter(Boolean);return cards.length?cards:await localCards();}catch(error){console.warn('Could not load promo cards from Supabase; using saved fallback.',error);return localCards();}
+  try{const url=new URL(`${SUPABASE_URL}/rest/v1/promo_cards`);url.searchParams.set('select','payload');url.searchParams.set('order','position.asc');const response=await fetch(url,{headers:{apikey:SUPABASE_PUBLISHABLE_KEY,Authorization:`Bearer ${SUPABASE_PUBLISHABLE_KEY}`,Accept:'application/json'},cache:'no-store',signal:AbortSignal.timeout(10000)});if(!response.ok)throw new Error(`Supabase promo read failed (${response.status})`);const cards=(await response.json()).map(row=>row.payload).filter(Boolean);return cards.length?cards:await localCards();}catch(error){console.warn('Could not load promo cards from Supabase; using saved fallback.',error);return localCards();}
 }
 export async function savePromoCards(cards=[]){
   cards=Array.isArray(cards)?cards:[];

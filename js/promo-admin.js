@@ -1,4 +1,4 @@
-import {getPortfolio,getPromoCards,savePromoCards,escapeHTML} from './data.js?v=20261117-01';
+import {getPortfolio,getPromoCards,savePromoCards,escapeHTML} from './data.js?v=20261122-02';
 const list=document.querySelector('#promoAdminList'),form=document.querySelector('#promoForm'),status=document.querySelector('#promoSaveStatus');
 let data={promoCards:await getPromoCards()};let frontImage='';const frontFile=document.querySelector('#promoFrontFile'),frontPreview=document.querySelector('#promoFrontPreview');function showFrontPreview(value=''){frontImage=value||'';frontPreview.hidden=!frontImage;frontPreview.style.backgroundImage=frontImage?`url("${frontImage}")`:'';}frontFile?.addEventListener('change',event=>{const file=event.target.files?.[0];if(!file)return;if(!file.type.startsWith('image/'))return;const reader=new FileReader();reader.onload=()=>showFrontPreview(String(reader.result));reader.readAsDataURL(file);});
 const slug=value=>String(value).toLowerCase().replace(/[^a-zа-яё0-9]+/gi,'-').replace(/^-|-$/g,'')||`promo-${Date.now()}`;

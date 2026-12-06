@@ -1,4 +1,4 @@
-import {escapeHTML,getPromoCards} from './data.js?v=20261117-01';
+import {escapeHTML,getPromoCards} from './data.js?v=20261122-02';
 
 const formatTime=ms=>{const total=Math.max(0,Math.floor(ms/1000)),hours=Math.floor(total/3600),minutes=Math.floor(total%3600/60),seconds=total%60;return `${String(hours).padStart(2,'0')}:${String(minutes).padStart(2,'0')}:${String(seconds).padStart(2,'0')}`;};
 const clamp=(value,min,max)=>Math.max(min,Math.min(max,value));
