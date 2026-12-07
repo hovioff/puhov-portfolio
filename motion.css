@@ -590,3 +590,16 @@ body.catalog-page #typeTabs .segment-indicator{transform:translateX(var(--indica
 
 /* Home project previews stay still as links; only their carousel artwork moves. */
 body.catalog-page[data-catalog-mode="home"] #workGrid > .home-project-card:active{transform:none!important}
+
+/* Project previews stay fixed while pressed; pause both track and independent card drift. */
+body.catalog-page .work-grid .work-block:active,
+body.catalog-page .work-grid .work-block:active:hover,
+body.catalog-page .work-grid .work-block:focus-visible { transform: none !important; translate: none !important; scale: none !important; transition: none !important; }
+body.catalog-page .work-grid .work-block:active .carousel-window,
+body.catalog-page .work-grid .work-block:active:hover .carousel-window { transform: none !important; translate: none !important; scale: none !important; }
+body.catalog-page .work-grid .work-block:active .block-caption { transform: none !important; transition: none !important; }
+body.catalog-page .work-grid .work-block:active .slide,
+body.catalog-page .work-grid .work-block:active .track,
+body.catalog-page .carousel-window.is-pointer-active .slide,
+body.catalog-page .carousel-window.is-pointer-active .track { animation-play-state: paused !important; }
+

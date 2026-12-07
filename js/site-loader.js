@@ -72,6 +72,7 @@
       }
       finishWhenReady();
     };
+    video.addEventListener('loadeddata', () => video.classList.add('is-ready'), { once: true });
     video.addEventListener('ended', freezeOnFinalFrame, { once: true });
     video.addEventListener('error', freezeOnFinalFrame, { once: true });
     video.play().catch(() => {
