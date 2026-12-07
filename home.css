@@ -18,7 +18,7 @@ body.catalog-page .home-catalog{padding-top:18px;scroll-margin-top:12px}
 body.home-page .portfolio-heading{margin-bottom:8px}
 @media(max-width:600px){.scroll-film-title{font-size:clamp(40px,17.55vw,360px)}.scroll-film-intro{top:calc(18px + 32.6vw);width:min(32vw,360px)}}
 
-.home-gradient-band{position:relative;width:100%;height:clamp(620px,85svh,1100px);overflow:hidden;background:#080808}
+.home-gradient-band{position:relative;width:100%;height:clamp(620px,85svh,1100px);overflow:hidden;background:#080808;margin-top:-1px}
 .home-gradient-band #gradientBlindsRoot{position:absolute;inset:0}
 .home-gradient-band .gradient-blinds-container{width:100%;height:100%}
 .scroll-film-project-link{display:none!important}

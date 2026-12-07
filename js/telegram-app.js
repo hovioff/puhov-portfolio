@@ -2,7 +2,7 @@
   const params = new URLSearchParams(location.search);
   const hasLaunchData = ['tgWebAppVersion','tgWebAppPlatform','tgWebAppData'].some(key => params.has(key)) || /tgWebAppData=/.test(location.hash);
   const inTelegram = Boolean(window.Telegram?.WebApp) || hasLaunchData || /Telegram/i.test(navigator.userAgent) || Boolean(window.TelegramWebviewProxy || window.TelegramWebviewProxyProto);
-  const inlineBack = document.querySelector('#backButton,.contact-back');
+  const inlineBack = document.querySelector('#backButton,.contact-back,.uiverse-catalog-back-wrap .back-button');
   let toastTimer=0,lastToastMessage='',lastToastAt=0;
   window.portfolioError=(message='Что-то пошло не так. Перезагрузите страницу и попробуйте снова.')=>{
     const now=Date.now();if(message===lastToastMessage&&(now-lastToastAt<1200||document.querySelector('#appErrorToast.is-visible')))return;lastToastMessage=message;lastToastAt=now;
@@ -54,13 +54,13 @@
       window.portfolioHaptic(selection ? 'selection' : 'light');
     }, {capture:true,passive:true});
 
-    if ((document.body.classList.contains('project-page') || document.body.classList.contains('contact-page')) && app.BackButton) {
+    if (inlineBack && app.BackButton) {
       if (inlineBack) inlineBack.hidden = true;
       app.BackButton.show();
       app.BackButton.onClick(() => {
         const close = document.querySelector('#viewerClose');
         if (document.querySelector('#viewer.open')) close?.click();
-        else { try { sessionStorage.setItem('puhov-portfolio:return-to-catalog','1'); } catch {} location.href = 'index.html'; }
+        else inlineBack?.click();
       });
     } else { if (inlineBack) inlineBack.hidden = false; app.BackButton?.hide(); }
   };

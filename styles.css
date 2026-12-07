@@ -1658,7 +1658,7 @@ body[data-catalog-mode="all"] .all-projects-button{display:none}
   .promo-cards:not([hidden]){margin-bottom:14px!important}
 }
 
-Ø
+ï¿½
 
 /* From Uiverse.io by shokat_2650 - https://uiverse.io/shokat_2650/massive-snail-29
 MIT License, Copyright (c) shokat_2650 (Shokat Javed) */
@@ -2254,3 +2254,11 @@ body.catalog-page[data-catalog-mode="home"] #workGrid .home-project-card .carous
 body.catalog-page[data-catalog-mode="home"] #workGrid .home-project-card .slide,body.catalog-page[data-catalog-mode="home"] #workGrid .home-project-card .slide img{border-radius:0!important}
 body.catalog-page[data-catalog-mode="home"] #workGrid .home-project-card .block-caption{position:absolute!important;z-index:8!important;right:0!important;bottom:0!important;left:0!important;min-height:0!important;margin:0!important;padding:28px clamp(20px,5vw,56px) 24px!important;border:0!important;border-radius:0!important;background:linear-gradient(0deg,rgba(0,0,0,.52),rgba(0,0,0,0))!important;color:#fff!important}
 body.catalog-page[data-catalog-mode="home"] #workGrid .home-project-card .block-title,body.catalog-page[data-catalog-mode="home"] #workGrid .home-project-card .slide-count{color:#fff!important}
+
+/* Marker sweep for project text. */
+body.project-page .marker-word[data-marker="highlight"]::after{display:block!important;inset:0 -.08em .05em!important;height:auto!important;background:rgba(245,158,120,.48)!important;clip-path:none!important;border-radius:.12em!important;transform:scaleX(0);transform-origin:left center;transition:transform 1s cubic-bezier(.45,.05,.25,1)}
+body.project-page .marker-word[data-marker="highlight"].is-marker-drawn::after{transform:scaleX(1)}
+body.project-page .marker-svg{display:none!important}
+@media(max-width:600px){body.home-page .work-block .block-caption{width:100%!important;left:0!important;right:0!important;transform:none!important}}
+body.tg-mini-app #backButtonWrap:has(#backButton[hidden]),body.tg-mini-app .uiverse-catalog-back-wrap:has(.back-button[hidden]){display:none!important}
+@media(prefers-reduced-motion:reduce){body.project-page .marker-word[data-marker="highlight"]::after{transition:none}}
