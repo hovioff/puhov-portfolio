@@ -148,7 +148,7 @@ body.home-page .portfolio-heading h1{position:relative;z-index:2}
 body.catalog-page[data-catalog-mode="home"] #workGrid{display:block!important;overflow:visible!important;margin-bottom:0!important}
 
 /* Keep homepage case artwork edge-to-edge; global card entrance transforms shrink it. */
-body.catalog-page[data-catalog-mode="home"] #workGrid .home-project-card{transform:none!important;translate:none!important;scale:none!important;animation:none!important}
+body.catalog-page[data-catalog-mode="home"] #workGrid .home-project-card{position:relative!important;transform:none!important;translate:none!important;scale:none!important;animation:none!important}
 
 /* Home project feed spans the viewport, independent of catalog side padding. */
 body.catalog-page[data-catalog-mode="home"] #workGrid{position:relative!important;left:50%!important;width:100vw!important;max-width:none!important;margin:0 0 0 -50vw!important;padding:0!important;}
