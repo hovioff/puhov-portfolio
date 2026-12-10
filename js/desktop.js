@@ -6,4 +6,4 @@ try {
 } catch {}
 document.querySelector('iframe').src = target;
 if (window.matchMedia('(min-width: 900px) and (pointer: fine)').matches) history.replaceState(history.state, '', target);
-if (window.matchMedia('(max-width: 899px)').matches) location.replace(target);
+if (!window.matchMedia('(min-width: 900px) and (pointer: fine)').matches) location.replace(target);

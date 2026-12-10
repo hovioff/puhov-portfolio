@@ -153,7 +153,10 @@ body.catalog-page[data-catalog-mode="home"] #workGrid .home-project-card{positio
 
 /* Home project feed spans the viewport, independent of catalog side padding. */
 body.catalog-page[data-catalog-mode="home"] #workGrid{position:relative!important;left:50%!important;width:100vw!important;max-width:none!important;margin:0 0 0 -50vw!important;padding:0!important;}
-body.catalog-page[data-catalog-mode="home"] #workGrid .home-project-card{width:100%!important;max-width:none!important;margin-left:0!important;margin-right:0!important;}
+body.catalog-page[data-catalog-mode="home"] #workGrid .home-project-card{display:block!important;width:100%!important;max-width:none!important;margin-left:0!important;margin-right:0!important;}
+body.catalog-page[data-catalog-mode="home"] #workGrid .home-project-card .block-caption{box-sizing:border-box!important;width:100%!important;left:0!important;right:0!important;display:flex!important;justify-content:space-between!important;gap:12px!important;transform:none!important}
+body.catalog-page[data-catalog-mode="home"] #workGrid .home-project-card .block-copy{flex:1 1 auto!important;min-width:0!important}
+body.catalog-page[data-catalog-mode="home"] #workGrid .home-project-card .slide-count{flex:0 0 auto!important}
 
 
 /* Mobile homepage: tighten the stats block and remove end-of-page bounce space. */
