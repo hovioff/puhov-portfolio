@@ -33,7 +33,7 @@
   loader.setAttribute('role', 'status');
   loader.setAttribute('aria-label', 'Загрузка сайта');
   if (showFirstVisitIntro) {
-    loader.innerHTML = '<video class="site-loader-intro-video" muted playsinline preload="auto" aria-hidden="true"><source src="assets/first-visit-intro.mp4?v=20261207-02" type="video/mp4"></video><p class="site-loader-intro-copy" aria-label="Подождите, Пухофолио загружается"><span>Подождите,</span><span>пухофолио</span><span>загружается...</span></p>';
+    loader.innerHTML = '<video class="site-loader-intro-video" muted playsinline preload="auto" aria-hidden="true"><source src="assets/first-visit-intro.mp4?v=20261207-02" type="video/mp4"></video><p class="site-loader-intro-copy" aria-label="Подождите, портфолио загружается"><span>Подождите,</span><span>портфолио</span><span>загружается...</span></p>';
   } else {
     loader.innerHTML = '<div class="site-loader-orbit" aria-hidden="true"><span></span><span></span><span></span></div><strong class="site-loader-label">Загрузка</strong>';
   }

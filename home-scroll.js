@@ -34,7 +34,7 @@ if(film&&video){
   };
   const trimMobileFrameSheets=(currentIndex,nextIndex)=>{
     mobileFrameSheets.forEach((image,index)=>{
-      if(index===currentIndex||index===nextIndex)return;
+      if(index===currentIndex||index===nextIndex||index===currentIndex-1)return;
       mobileFrameSheets.delete(index);
       image.src='';
     });
@@ -72,7 +72,9 @@ if(film&&video){
     const elapsed=lastFrameTime?Math.min(64,now-lastFrameTime):16;
     lastFrameTime=now;
     const blend=1-Math.exp(-elapsed/180);
-    progress+=(targetProgress-progress)*blend;
+    const step=(targetProgress-progress)*blend;
+    const maxStep=elapsed/1500;
+    progress+=Math.max(-maxStep,Math.min(maxStep,step));
     if(Math.abs(targetProgress-progress)<.0008)progress=targetProgress;
 
     const targetTime=touchDevice?0:progress*Math.max(0,video.duration-1/60);

@@ -103,11 +103,11 @@ function drawFilters(){
   filters.setAttribute('aria-label','Подкатегории');
   filters.hidden=!available.length;
 }
-function productWallItems(){return sortedProjects.filter(project=>project.type==='products').flatMap(project=>(project.slides||[]).map(slide=>({image:slide.previewSrc||slide.src,title:slide.alt||project.title,href:`project.html?id=${encodeURIComponent(project.id)}&from=projects`}))).filter(item=>item.image);}
+function productWallItems(){return sortedProjects.filter(project=>project.type==='products').flatMap(project=>(project.slides||[]).map(slide=>({image:slide.previewSrc||slide.src,title:slide.alt||project.title,href:`/project/?id=${encodeURIComponent(project.id)}&from=projects`}))).filter(item=>item.image);}
 function fillProductWall(){const source=productWallItems();if(!source.length)return[];const uniqueCount=Math.min(18,source.length),pool=uniqueCount===source.length?source:Array.from({length:uniqueCount},(_,i)=>source[Math.round(i*(source.length-1)/(uniqueCount-1))]);return Array.from({length:Math.max(45,pool.length)},(_,i)=>pool[i%pool.length]);}
 function allProjectsTile(stackIndex=0){
   const stackTop=10+Math.min(stackIndex,7)*9;
-  return `<article class="work-block all-projects-tile" style="--stack-index:${stackIndex};--stack-top:${stackTop}px" role="link" tabindex="0" aria-label="Посмотреть все проекты"><div class="all-projects-gradient" data-all-projects-gradient aria-hidden="true"></div><div class="carousel-window all-projects-preview"><div class="drift-wall-mount" data-drift-wall></div></div><div class="all-projects-copy"><h2>Посмотрите все проекты</h2><a class="all-projects-link" href="projects.html" aria-label="Посмотреть все проекты">Все проекты <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13m-5-5 5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div></article>`;
+  return `<article class="work-block all-projects-tile" style="--stack-index:${stackIndex};--stack-top:${stackTop}px" role="link" tabindex="0" aria-label="Посмотреть все проекты"><div class="all-projects-gradient" data-all-projects-gradient aria-hidden="true"></div><div class="carousel-window all-projects-preview"><div class="drift-wall-mount" data-drift-wall></div></div><div class="all-projects-copy"><h2>Посмотрите все проекты</h2><a class="all-projects-link" href="/projects/" aria-label="Посмотреть все проекты">Все проекты <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13m-5-5 5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div></article>`;
 }
 function safePlaceholder(value=''){return /^data:image\/(?:webp|png);base64,[A-Za-z0-9+/=]+$/.test(value)?escapeHTML(value):'';}
 const SEARCH_GROUPS=[['карточка','карточки','товар','товары','маркетплейс','wildberries','ozon'],['баннер','баннеры','экспресс','авито','avito'],['группа','группы','сообщество','вк','vk'],['сайт','лендинг','веб','web','website'],['дизайн','дизайнер','оформление','визуал']];
@@ -122,7 +122,7 @@ function searchScore(project,query){if(!query)return 1;const fields=[project.tit
 function card(project,cardIndex=0){
   const homeProjectClass=isHomeCatalog?' home-project-card':'';
   const slides=project.slides||[];
-  const projectHref=`project.html?id=${encodeURIComponent(project.id)}${isHomeCatalog?'':'&from=projects'}`;
+  const projectHref=`/project/?id=${encodeURIComponent(project.id)}${isHomeCatalog?'':'&from=projects'}`;
   const badge=activeType==='all'?`<span class="work-type-badge" data-work-type="${escapeHTML(project.type)}">${escapeHTML(typeName(project.type))}</span>`:'';
   const mainCarousel=project.blocks?.find(block=>block.type==='carousel'),isSquare=mainCarousel?.format==='square'||mainCarousel?.format==='avito';
   const aspect=isSquare?'1 / 1':project.type==='banners'?'1280 / 920':'808 / 632';
@@ -190,7 +190,7 @@ function draw(){
     if(!activeCategories.size)return true;
     return activeType==='all'?activeCategories.has(project.type):activeCategories.has(project.category);
   });
-  grid.innerHTML=shown.map((project,index)=>card(project,index)).join('')+(isHomeCatalog?allProjectsTile(shown.length):'');if(isHomeCatalog){const allProjects=grid.querySelector('.all-projects-tile');allProjects?.addEventListener('click',event=>{event.preventDefault();window.location.href='projects.html';});allProjects?.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();window.location.href='projects.html';}});}if(isCatalogRedraw)grid.querySelectorAll('.carousel-window').forEach(viewport=>{viewport.dataset.noReveal='true';});catalogHasDrawn=true;grid.hidden=!shown.length;empty.hidden=!!shown.length;scheduleCatalogCarouselActivity();
+  grid.innerHTML=shown.map((project,index)=>card(project,index)).join('')+(isHomeCatalog?allProjectsTile(shown.length):'');if(isHomeCatalog){const allProjects=grid.querySelector('.all-projects-tile');allProjects?.addEventListener('click',event=>{event.preventDefault();window.location.href='/projects/';});allProjects?.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();window.location.href='/projects/';}});}if(isCatalogRedraw)grid.querySelectorAll('.carousel-window').forEach(viewport=>{viewport.dataset.noReveal='true';});catalogHasDrawn=true;grid.hidden=!shown.length;empty.hidden=!!shown.length;scheduleCatalogCarouselActivity();
   if(isHomeCatalog){const wall=grid.querySelector('[data-drift-wall]'),items=fillProductWall();if(wall&&items.length)driftWallUnmount=mountDriftWall(wall,items);const gradient=grid.querySelector('[data-all-projects-gradient]');if(gradient)allProjectsGradientUnmount=mountGradientBlinds(gradient,{gradientColors:["#55575c","#777a80","#484a4f"],lightColor:"#999ca2",angle:0,blindCount:16,blindMinWidth:42,spotlightRadius:.58,spotlightOpacity:.38,shine:.2,relief:.24,glow:.14,sway:.2,speed:1.1,hoverTilt:.45,clickEffect:"none",interactive:false,idle:"drift",noise:.025,className:"all-projects-gradient-effect"});}
   polishTypography(grid);
   if(portfolioHeading){const total=sortedProjects.reduce((sum,item)=>sum+countProjectImages(item),0);animatePortfolioCount(sortedProjects.length,total);}
