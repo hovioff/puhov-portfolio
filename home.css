@@ -133,15 +133,15 @@ body.home-page .portfolio-heading h1{width:100%;max-width:none!important;margin-
 
 
 /* Keep the portfolio heading and service folder together as one intro block. */
-body.home-page .portfolio-heading{position:relative;display:flex;flex-direction:column;align-items:center;gap:14px;width:100%;margin:0 auto 8px;padding:68px 16px 18px;overflow:visible;background:transparent}
+body.home-page .portfolio-heading{position:relative;display:flex;flex-direction:column;align-items:center;gap:14px;width:100%;margin:0 auto 8px;padding:24px 16px 18px;overflow:visible;background:transparent}
 body.home-page .portfolio-heading h1{margin:0!important}
-body.home-page .portfolio-heading #serviceFolderRoot{position:absolute!important;z-index:5!important;top:-72px!important;left:50%!important;align-self:auto!important;width:250px!important;height:185px!important;margin:0!important;overflow:visible!important;transform:translateX(-50%) scale(.65)!important;transform-origin:top center;display:block!important}
-@media(max-width:370px){body.home-page .portfolio-heading{padding:68px 12px 18px;gap:10px}}
+body.home-page .portfolio-heading #serviceFolderRoot{display:none!important}
+@media(max-width:370px){body.home-page .portfolio-heading{padding:24px 12px 18px;gap:10px}}
 
 /* Blue animated blinds sit behind the portfolio count and its service folder. */
 body.home-page>main{position:relative;isolation:isolate}
 body.home-page>main>section{position:relative;z-index:1}
-body.home-page #portfolioGradientRoot{position:fixed;z-index:0;inset:-100px 0;overflow:hidden;opacity:.62;pointer-events:none}
+body.home-page #portfolioGradientRoot{position:fixed;z-index:0;inset:-100px 0 -200px;overflow:hidden;opacity:.62;pointer-events:none}
 body.home-page #portfolioGradientRoot .gradient-blinds-container{width:100%;height:100%}
 body.home-page .portfolio-heading h1{position:relative;z-index:2}
 

@@ -60,6 +60,26 @@ let driftWallUnmount=null;
 let allProjectsGradientUnmount=null;
 const trackRuns=new WeakMap();const imageObservers=new WeakMap();const activeImageObservers=new Set();const imageLoadGuards=new WeakMap();
 let carouselActivityFrame=0;
+const carouselSpeeds=new WeakMap();
+const reduceCarouselMotion=window.matchMedia('(prefers-reduced-motion: reduce)');
+function setCarouselActivity(viewport,active){
+  if(viewport.querySelector('[data-drift-wall],.drift-wall')||reduceCarouselMotion.matches){viewport.classList.toggle('is-carousel-active',active);return;}
+  let state=carouselSpeeds.get(viewport);
+  if(!state){state={speed:0,target:0,frame:0,last:0};carouselSpeeds.set(viewport,state);}
+  const target=active?1:0;if(state.target===target&&(state.frame||viewport.classList.contains('is-carousel-active')===active))return;
+  state.target=target;viewport.classList.add('is-carousel-active');
+  if(state.frame)return;
+  state.last=performance.now();
+  const tick=now=>{
+    const step=Math.min((now-state.last)/700,1);state.last=now;
+    state.speed=state.target?Math.min(1,state.speed+step):Math.max(0,state.speed-step);
+    const speed=state.speed*state.speed*(3-2*state.speed);
+    viewport.querySelectorAll('.track,.slide').forEach(element=>element.getAnimations().forEach(animation=>{if(animation instanceof CSSAnimation)animation.playbackRate=speed;}));
+    if(state.speed===state.target){state.frame=0;if(!state.target)viewport.classList.remove('is-carousel-active');return;}
+    state.frame=requestAnimationFrame(tick);
+  };
+  state.frame=requestAnimationFrame(tick);
+}
 function updateCatalogCarouselActivity(){
   carouselActivityFrame=0;
   const candidates=[...grid.querySelectorAll('.carousel-window')].filter(viewport=>viewport.querySelector('[data-carousel],[data-drift-wall],.drift-wall'));
@@ -67,7 +87,7 @@ function updateCatalogCarouselActivity(){
   const center=window.innerHeight/2;let active=null,best=Infinity,visibleWall=null;
   for(const viewport of candidates){const rect=viewport.getBoundingClientRect();if(rect.bottom<=0||rect.top>=window.innerHeight)continue;if(viewport.querySelector('[data-drift-wall],.drift-wall')){visibleWall=viewport;break;}const distance=Math.abs((rect.top+rect.bottom)/2-center);if(distance<best){best=distance;active=viewport;}}
   if(visibleWall)active=visibleWall;
-  candidates.forEach(viewport=>viewport.classList.toggle('is-carousel-active',viewport===active));
+  candidates.forEach(viewport=>setCarouselActivity(viewport,viewport===active));
 }
 function scheduleCatalogCarouselActivity(){if(!carouselActivityFrame)carouselActivityFrame=requestAnimationFrame(updateCatalogCarouselActivity);}
 window.addEventListener('scroll',scheduleCatalogCarouselActivity,{passive:true});
