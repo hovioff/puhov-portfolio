@@ -9,7 +9,7 @@ const initialReviews = [{ name: 'Кирилл Шугалей', avatar: 'assets/L
 
 function Reviews() {
   const [reviews, setReviews] = useState(initialReviews);
-  useEffect(() => { fetch(`${SUPABASE_URL}/rest/v1/reviews?select=*&order=created_at.asc`, {headers:{apikey:SUPABASE_PUBLISHABLE_KEY,Authorization:`Bearer ${SUPABASE_PUBLISHABLE_KEY}`},cache:'no-store'}).then(r => {if(!r.ok) throw Error('Reviews unavailable'); return r.json();}).then(setReviews).catch(console.warn); }, []);
+  useEffect(() => { const headers={apikey:SUPABASE_PUBLISHABLE_KEY,Authorization:`Bearer ${SUPABASE_PUBLISHABLE_KEY}`},settingsPromise=window.portfolioVisibilitySettings?Promise.resolve(window.portfolioVisibilitySettings):window.portfolioDataPromise?window.portfolioDataPromise.then(data=>data.siteSettings||{}):fetch(`${SUPABASE_URL}/rest/v1/portfolio_content?select=payload&id=eq.main`,{headers,cache:'no-store'}).then(response=>response.ok?response.json():[]).then(rows=>rows[0]?.payload?.siteSettings||{});Promise.all([fetch(`${SUPABASE_URL}/rest/v1/reviews?select=*&order=created_at.asc`,{headers,cache:'no-store'}),settingsPromise]).then(async([reviewsResponse,settings])=>{if(!reviewsResponse.ok)throw Error('Reviews unavailable');const reviews=await reviewsResponse.json(),hidden=new Set((settings.hiddenReviews||[]).map(String));setReviews(reviews.filter(review=>!hidden.has(String(review.id))));}).catch(console.warn); }, []);
   const [active, setActive] = useState(0);
   const [expanded, setExpanded] = useState(false);
   const renderCard = (review, measure = false) => {
@@ -25,7 +25,7 @@ function Reviews() {
   };
   if (!reviews.length) return null;
   const cards = reviews.map(review => renderCard(review));
-  return <div className="reviews-wrap"><div className="reviews-stack"><div className="reviews-stack-measure" aria-hidden="true">{renderCard(reviews[active], true)}</div><Stack cards={cards} layout="fan" radius={24} shadow={false} sendToBackOnClick onChange={index => { setActive(index); setExpanded(false); }} /></div></div>;
+  return <div className="reviews-wrap"><div className="reviews-stack"><div className="reviews-stack-measure" aria-hidden="true">{renderCard(reviews[active], true)}</div><Stack cards={cards} layout="fan" radius={24} visible={3} shadow={false} sendToBackOnClick onChange={index => { setActive(index); setExpanded(false); }} /></div></div>;
 }
 
 createRoot(document.getElementById('reviewsRoot')).render(<Reviews />);

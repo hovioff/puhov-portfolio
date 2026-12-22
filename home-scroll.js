@@ -2,6 +2,7 @@ const film=document.querySelector('#scrollFilm');
 const video=document.querySelector('#scrollFilmVideo');
 const mobileCanvas=document.querySelector('#scrollFilmMobileCanvas');
 const touchDevice=window.matchMedia('(pointer: coarse)').matches||window.matchMedia('(max-width:600px)').matches;
+if(!touchDevice&&video)video.preload='auto';
 
 if(film&&video){
   let progress=0;

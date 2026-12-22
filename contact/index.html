@@ -14,11 +14,12 @@
   <meta property="og:title" content="Обсудить проект | Кирилл Пухов">
   <meta property="og:description" content="Обсудить дизайн-проект с Кириллом Пуховым">
   <meta property="og:type" content="website">
-  <link rel="stylesheet" href="styles.css?v=20261206-12">
+  <link rel="stylesheet" href="styles.css?v=20261222-23">
+  <link rel="stylesheet" href="js/gradient-blinds.bundle.css?v=20261207-07">
   <script defer src="js/telegram-app.js?v=20261116-08"></script>
-  <script defer src="js/contact.js?v=20261206-03"></script>
+  <script defer src="js/contact.js?v=20261222-02"></script>
+  <script type="module" src="js/contact-gradient.js?v=11"></script>
   <script type="module" src="js/contact-typography.js?v=20261122-02"></script>
-  <script defer src="js/step-progress.js?v=20261122-01"></script>
 
   <script type="module" src="js/promo-cards.js?v=20261122-12"></script>
   <link rel="stylesheet" href="motion.css?v=20261116-41">
@@ -28,6 +29,7 @@
   <link rel="icon" type="image/png" href="/assets/Favicon.png">
 </head>
 <body class="contact-page promo-cards-hidden">
+  <div id="contactGradientRoot" aria-hidden="true"></div>
   <div class="site-scroll-veil" aria-hidden="true"></div>
   <main class="contact-shell">
     <header class="contact-header">
@@ -43,26 +45,12 @@
       <form class="contact-form" id="auditForm">
         <label for="projectBrief" id="briefLabel">Расскажите о товаре или задаче</label>
         <textarea id="projectBrief" name="brief" rows="2" placeholder="Например: карточки товара или рекламные слайды"></textarea>
+        <div class="contact-url-field" id="productUrlField" hidden>
+          <label for="productUrl" class="contact-optional-label">Ссылка на карточку товара <span>(необязательно)</span></label>
+          <input id="productUrl" name="productUrl" type="url" inputmode="url" autocomplete="url" placeholder="https://...">
+        </div>
         <button class="contact-submit" type="submit" id="contactSubmit">Рассказать о товаре</button>
       </form>
-      <section class="contact-process" aria-label="Этапы работы">
-        <div class="contact-process-heading">
-          
-          <div class="step-progress" id="stepProgress" aria-label="Этапы работы">
-            <div class="step-progress-track" aria-hidden="true">
-              <span class="step-progress-bar" id="stepProgressBar"></span>
-              <div class="step-progress-dots" id="stepProgressDots"></div>
-            </div>
-          </div>
-        </div>
-        <ol class="process-list" id="processList">
-          <li class="process-row"><span class="process-copy">Изучу нишу и целевую аудиторию</span></li>
-          <li class="process-row"><span class="process-copy">Подберу примеры и согласую направление</span></li>
-          <li class="process-row"><span class="process-copy">Составлю план дизайна и дополнительных слайдов</span></li>
-          <li class="process-row"><span class="process-copy">Оценю сроки и стоимость</span></li>
-          <li class="process-row"><span class="process-copy">Создам дизайн и подготовлю материалы</span></li>
-        </ol>
-      </section>
     </section>
     <section class="contact-promos" aria-label="Специальные предложения"><div class="promo-cards" id="promoCards" data-contact-promos></div></section>
   </main>

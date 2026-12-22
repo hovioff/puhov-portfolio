@@ -4,6 +4,8 @@ export const DEFAULT_DATA = {
   types:[{id:'products',name:'Карточки товаров'},{id:'banners',name:'Экспресс-баннеры'},{id:'vk-groups',name:'Группы ВК'}],
   categories:[{id:'animals',typeId:'products',name:'Товары для животных'},{id:'tech',typeId:'products',name:'Техника'},{id:'other',typeId:'products',name:'Другое'}],
   promoCards: [],
+  reels: [],
+  siteSettings: { developmentNotice: false },
   projects: [{
     id: 'meatbone', type: 'products', category: 'animals', title: 'Мясное печенье для собак',
     description: 'Визуальная упаковка продукта для маркетплейсов. Акцент на аппетитной подаче, понятной выгоде и характере бренда.',
@@ -20,15 +22,16 @@ export async function getSupabase(){
   return clientPromise;
 }
 function clone(value){return JSON.parse(JSON.stringify(value));}
-function normalise(data){const next=clone(data||DEFAULT_DATA);next.types=Array.isArray(next.types)?next.types:[];for(const type of DEFAULT_DATA.types)if(!next.types.some(item=>item.id===type.id))next.types.push(clone(type));if(!next.types.length)next.types=clone(DEFAULT_DATA.types);next.categories=Array.isArray(next.categories)&&next.categories.length?next.categories:clone(DEFAULT_DATA.categories);next.projects=Array.isArray(next.projects)?next.projects:[];return next;}
+function normalise(data){const next=clone(data||DEFAULT_DATA);next.types=Array.isArray(next.types)?next.types:[];for(const type of DEFAULT_DATA.types)if(!next.types.some(item=>item.id===type.id))next.types.push(clone(type));if(!next.types.length)next.types=clone(DEFAULT_DATA.types);next.categories=Array.isArray(next.categories)&&next.categories.length?next.categories:clone(DEFAULT_DATA.categories);next.projects=Array.isArray(next.projects)?next.projects:[];next.reels=Array.isArray(next.reels)?next.reels:[];next.siteSettings={...DEFAULT_DATA.siteSettings,...(next.siteSettings||{})};return next;}
 function openDatabase(){return new Promise((resolve,reject)=>{const request=indexedDB.open(DB_NAME,1);request.onupgradeneeded=()=>request.result.createObjectStore('content');request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(request.error);});}
 async function getLocal(){try{const db=await openDatabase();const saved=await new Promise((resolve,reject)=>{const request=db.transaction('content','readonly').objectStore('content').get('portfolio');request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(request.error);});db.close();return normalise(saved||DEFAULT_DATA);}catch{return normalise(DEFAULT_DATA);}}
+async function getPortfolioCache(){try{const db=await openDatabase();const saved=await new Promise((resolve,reject)=>{const request=db.transaction('content','readonly').objectStore('content').get('portfolio-cache');request.onsuccess=()=>resolve(request.result||null);request.onerror=()=>reject(request.error);});db.close();return saved?normalise(saved):null;}catch{return null;}}
+async function setPortfolioCache(data){try{const db=await openDatabase();await new Promise((resolve,reject)=>{const tx=db.transaction('content','readwrite');tx.objectStore('content').put(data,'portfolio-cache');tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error);});db.close();}catch(error){console.warn('Could not update the local portfolio cache.',error);}}
 export async function getAdminDraft(){try{const db=await openDatabase();const value=await new Promise((resolve,reject)=>{const request=db.transaction('content','readonly').objectStore('content').get('admin-draft');request.onsuccess=()=>resolve(request.result||null);request.onerror=()=>reject(request.error);});db.close();return value;}catch(error){console.warn('Could not read the local admin draft.',error);return null;}}
 export async function saveAdminDraft(draft){const db=await openDatabase();await new Promise((resolve,reject)=>{const tx=db.transaction('content','readwrite');tx.objectStore('content').put(draft,'admin-draft');tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error);});db.close();return draft;}
 export async function deleteAdminDraft(){const db=await openDatabase();await new Promise((resolve,reject)=>{const tx=db.transaction('content','readwrite');tx.objectStore('content').delete('admin-draft');tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error);});db.close();}
 async function mapLimit(items,limit,mapper){const results=new Array(items.length);let next=0;await Promise.all(Array.from({length:Math.min(limit,items.length)},async()=>{while(true){const index=next++;if(index>=items.length)return;results[index]=await mapper(items[index],index);}}));return results;}
-export async function getPortfolio({onFallback}={}){
-  if(!cloudEnabled)return getLocal();
+async function fetchCloudPortfolio(onFallback){
   try{
     const url=new URL(`${SUPABASE_URL}/rest/v1/portfolio_content`);
     url.searchParams.set('select','payload');url.searchParams.set('id','eq.main');
@@ -41,6 +44,19 @@ export async function getPortfolio({onFallback}={}){
     onFallback?.(error);
     return getLocal();
   }
+}
+export async function getPortfolio({onFallback,preferCache=false,onRefresh}={}){
+  if(!cloudEnabled)return getLocal();
+  if(preferCache){
+    const cached=await getPortfolioCache();
+    if(cached){
+      let refreshFailed=false;void fetchCloudPortfolio(()=>{refreshFailed=true;}).then(async fresh=>{if(refreshFailed)return;await setPortfolioCache(fresh);if(JSON.stringify(fresh)!==JSON.stringify(cached))onRefresh?.(fresh);});
+      return cached;
+    }
+  }
+  const fresh=await fetchCloudPortfolio(onFallback);
+  void setPortfolioCache(fresh);
+  return fresh;
 }
 function dataURLToBlob(value){const comma=value.indexOf(',');if(!value.startsWith('data:')||comma<0)throw new Error('Не удалось прочитать локальное изображение.');const metadata=value.slice(5,comma),payload=value.slice(comma+1),mime=metadata.split(';')[0]||'application/octet-stream';let bytes;if(/(?:^|;)base64(?:;|$)/i.test(metadata)){const binary=atob(payload.replace(/\s/g,''));bytes=new Uint8Array(binary.length);for(let i=0;i<binary.length;i++)bytes[i]=binary.charCodeAt(i);}else bytes=new TextEncoder().encode(decodeURIComponent(payload));return new Blob([bytes],{type:mime});}
 async function uploadSlide(supabase,slide,projectId,index){
@@ -58,7 +74,7 @@ export async function savePortfolio(data){
     if(project.previewImage)project.previewImage=await uploadSlide(supabase,project.previewImage,`${project.id}/preview`,0);
     if(project.blocks)project.blocks=await mapLimit(project.blocks,3,async(block,index)=>block.type==='image'?{...block,...await uploadSlide(supabase,block,`${project.id}/article`,index)}:block.type==='carousel'?{...block,slides:await mapLimit(block.slides||[],3,(slide,slideIndex)=>uploadSlide(supabase,slide,`${project.id}/carousel-${index}`,slideIndex))}:block);
   }
-  const {error}=await supabase.from('portfolio_content').upsert({id:'main',payload:data,updated_at:new Date().toISOString()});if(error)throw error;return data;
+  const {error}=await supabase.from('portfolio_content').upsert({id:'main',payload:data,updated_at:new Date().toISOString()});if(error)throw error;await setPortfolioCache(data);return data;
 }
 export async function getPromoCards(){
   const localCards=async()=>{const local=await getLocal();return local.promoCards||[];};

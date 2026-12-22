@@ -1,4 +1,9 @@
 (() => {
+  // Feature switch: keep the complete loader implementation below so it can be
+  // turned back on later without restoring files or rebuilding the pages.
+  const DISABLE_SITE_LOADER = true;
+  if (DISABLE_SITE_LOADER) return;
+
   const RETURN_TO_CATALOG_KEY = 'puhov-portfolio:return-to-catalog';
   const SUPPRESS_INTRO_ON_RETURN_KEY = 'puhov-portfolio:suppress-intro-on-return';
   let returningFromProject = false;

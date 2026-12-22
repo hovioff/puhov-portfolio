@@ -39,6 +39,31 @@ if (mount) {
   );
 }
 
+const footerGradientMount = document.getElementById("siteFooterGradientRoot");
+if (footerGradientMount) {
+  createRoot(footerGradientMount).render(
+    <GradientBlinds
+      gradientColors={["#f77743", "#ff9b67", "#c94d2b"]}
+      angle={0}
+      blindCount={16}
+      blindMinWidth={42}
+      spotlightRadius={0.58}
+      spotlightOpacity={0.68}
+      shine={0.42}
+      relief={0.42}
+      glow={0.38}
+      sway={0.24}
+      speed={1.4}
+      hoverTilt={0.45}
+      clickEffect="none"
+      interactive={false}
+      idle="drift"
+      noise={0.08}
+      className="home-gradient-blinds"
+    />
+  );
+}
+
 const portfolioGradientMount = document.getElementById("portfolioGradientRoot");
 if (portfolioGradientMount) {
   createRoot(portfolioGradientMount).render(
@@ -61,6 +86,32 @@ if (portfolioGradientMount) {
       noise={0.08}
       lightMode
       className="portfolio-heading-blinds"
+    />
+  );
+}
+
+const portfolioCountGradientMount = document.getElementById("portfolioCountGradientRoot");
+if (portfolioCountGradientMount) {
+  createRoot(portfolioCountGradientMount).render(
+    <GradientBlinds
+      gradientColors={["#55575c", "#777a80", "#484a4f"]}
+      lightColor="#999ca2"
+      angle={0}
+      blindCount={16}
+      blindMinWidth={42}
+      spotlightRadius={0.58}
+      spotlightOpacity={0.38}
+      shine={0.2}
+      relief={0.24}
+      glow={0.14}
+      sway={0.2}
+      speed={1.1}
+      hoverTilt={0.45}
+      clickEffect="none"
+      interactive={false}
+      idle="drift"
+      noise={0.025}
+      className="all-projects-gradient-effect"
     />
   );
 }

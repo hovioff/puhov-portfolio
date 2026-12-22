@@ -5,6 +5,8 @@
     lead: document.querySelector('#contactLead'),
     label: document.querySelector('#briefLabel'),
     brief: document.querySelector('#projectBrief'),
+    productUrl: document.querySelector('#productUrl'),
+    productUrlField: document.querySelector('#productUrlField'),
     submit: document.querySelector('#contactSubmit'),
     process: document.querySelector('#processList'),
     modal: document.querySelector('#contactModal'),
@@ -43,7 +45,10 @@
     state.label.textContent = content.label;
     state.brief.placeholder = content.placeholder;
     state.submit.firstChild.textContent = `${content.submit} `;
-    [...state.process.querySelectorAll('.process-copy')].forEach((item, index) => { item.textContent = content.processDetail[index]; });
+    const hasDesign = mode === 'has-design';
+    state.productUrlField.hidden = !hasDesign;
+    if (!hasDesign) state.productUrl.value = '';
+    if (state.process) [...state.process.querySelectorAll('.process-copy')].forEach((item, index) => { item.textContent = content.processDetail[index]; });
     document.querySelectorAll('[data-design-state]').forEach(button => {
       const active = button.dataset.designState === mode;
       button.classList.toggle('is-active', active);
@@ -66,9 +71,11 @@
   document.querySelector('#auditForm').addEventListener('submit', event => {
     event.preventDefault();
     const brief = state.brief.value.trim();
+    const productUrl = state.productUrl.value.trim();
 
     const prefix = state.mode === 'no-design' ? 'Привет! Хочу обсудить дизайн нового проекта.' : 'Привет! Хочу обсудить аудит и улучшение текущего дизайна.';
-    const message = brief ? `${prefix}\n\n${brief}` : prefix;
+    const details = [brief, state.mode === 'has-design' && productUrl ? `Ссылка на карточку товара: ${productUrl}` : ''].filter(Boolean).join('\n\n');
+    const message = details ? `${prefix}\n\n${details}` : prefix;
     state.returnFocus = state.submit;
     openModal(message);
     window.portfolioHaptic?.('success');

@@ -206,7 +206,9 @@ export default function Stack({
     animate(values.scale, target.scale, motionSpring);
     settleFace(values, s, delay);
     animate(values.opacity, position < s.visible ? 1 : 0, fade);
-    animate(values.shade, Math.min(0.6, shown * s.depth * 0.14 * (1 - lift)), fade);
+    // Let cards farther back catch more white light. This keeps the stack airy
+    // while preserving enough contrast on the active card.
+    animate(values.shade, Math.min(0.62, shown * s.depth * 0.28 * (1 - lift)), fade);
   };
 
   const placeAll = ({ stagger = 0, lift = 0, released = -1, velocity = null, kind = 'place' } = {}) => {
@@ -507,8 +509,9 @@ export default function Stack({
             }}
             className="stack-card"
             data-top={isTop ? '' : undefined}
+            data-stack-position={order.indexOf(index)}
             aria-hidden={isTop ? undefined : true}
-            style={{
+              style={{
               x: values.x,
               y: values.y,
               rotate: values.rotate,
@@ -517,8 +520,9 @@ export default function Stack({
               opacity: values.opacity,
               originX,
               originY,
-              cursor: isTop ? (dragging ? 'grabbing' : 'grab') : 'default',
-              touchAction: isTop ? 'pan-y' : 'auto'
+                cursor: isTop ? (dragging ? 'grabbing' : 'grab') : 'default',
+                touchAction: isTop ? 'pan-y' : 'auto',
+                filter: order.indexOf(index) > 0 ? `blur(${Math.min(order.indexOf(index) * 0.35, 0.7)}px)` : 'none'
             }}
             onPointerDown={event => onDown(event, index)}
           >
