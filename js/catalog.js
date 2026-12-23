@@ -62,11 +62,33 @@ const trackRuns=new WeakMap();const imageObservers=new WeakMap();const activeIma
 let carouselActivityFrame=0;
 const carouselSpeeds=new WeakMap();
 const reduceCarouselMotion=window.matchMedia('(prefers-reduced-motion: reduce)');
+let carouselScrollPaused=false;
+let carouselScrollPauseTimer=0;
+function pauseCarouselsDuringScroll(){
+  carouselScrollPaused=true;
+  document.querySelectorAll('.carousel-window').forEach(viewport=>viewport.classList.add('is-scroll-paused'));
+  clearTimeout(carouselScrollPauseTimer);
+  carouselScrollPauseTimer=setTimeout(()=>{
+    carouselScrollPaused=false;
+    document.querySelectorAll('.carousel-window.is-scroll-paused').forEach(viewport=>viewport.classList.remove('is-scroll-paused'));
+    scheduleCatalogCarouselActivity();
+  },180);
+}
 function setCarouselActivity(viewport,active){
   if(viewport.querySelector('[data-drift-wall],.drift-wall')||reduceCarouselMotion.matches){viewport.classList.toggle('is-carousel-active',active);return;}
   let state=carouselSpeeds.get(viewport);
   if(!state){state={speed:0,target:0,frame:0,last:0};carouselSpeeds.set(viewport,state);}
   const target=active?1:0;if(state.target===target&&(state.frame||viewport.classList.contains('is-carousel-active')===active))return;
+  if(window.matchMedia('(pointer:fine)').matches){
+    if(state.frame)cancelAnimationFrame(state.frame);
+    state.target=target;state.speed=target;state.frame=0;
+    viewport.classList.toggle('is-carousel-active',active);
+    viewport.querySelectorAll('.track,.slide').forEach(element=>{
+      element.style.animationPlayState=target?'running':'paused';
+      element.getAnimations().forEach(animation=>{if(animation instanceof CSSAnimation)animation.playbackRate=target;});
+    });
+    return;
+  }
   state.target=target;viewport.classList.add('is-carousel-active');
   if(state.frame)return;
   state.last=performance.now();
@@ -90,7 +112,7 @@ function updateCatalogCarouselActivity(){
   candidates.forEach(viewport=>setCarouselActivity(viewport,viewport===active));
 }
 function scheduleCatalogCarouselActivity(){if(!carouselActivityFrame)carouselActivityFrame=requestAnimationFrame(updateCatalogCarouselActivity);}
-window.addEventListener('scroll',scheduleCatalogCarouselActivity,{passive:true});
+window.addEventListener('scroll',()=>{pauseCarouselsDuringScroll();scheduleCatalogCarouselActivity();},{passive:true});
 window.addEventListener('resize',scheduleCatalogCarouselActivity,{passive:true});
 document.addEventListener('visibilitychange',scheduleCatalogCarouselActivity);
 function drawTypes(){
@@ -219,6 +241,7 @@ function draw(){
   if('IntersectionObserver'in window){visibilityObserver=new IntersectionObserver(entries=>entries.forEach(entry=>{entry.target.classList.toggle('is-carousel-in-view',entry.isIntersecting);if(entry.isIntersecting)revealCarouselOnEntry(entry.target);}),{rootMargin:'0px'});tracks.forEach(track=>visibilityObserver.observe(track.closest('.carousel-window')));}else tracks.forEach(track=>{track.closest('.carousel-window')?.classList.add('is-carousel-in-view');revealCarouselOnEntry(track.closest('.carousel-window'));});
   const startTrack=track=>{const project=projectsById.get(track.dataset.carousel);if(project&&track.isConnected)enqueueTrack(track,project);};
   if('IntersectionObserver'in window){trackObserver=new IntersectionObserver(entries=>entries.forEach(entry=>{if(entry.isIntersecting){trackObserver.unobserve(entry.target);startTrack(entry.target);}}),{rootMargin:'480px 0px'});tracks.forEach(track=>trackObserver.observe(track));}else tracks.forEach(startTrack);
+  scheduleCatalogCarouselActivity();
   empty.textContent=query?'По этому запросу ничего не найдено.':'В этой категории пока нет проектов.';
 }
 function setCatalogLoading(loading){grid.classList.toggle('is-loading',loading);grid.setAttribute('aria-busy',String(loading));if(loadingMessage)loadingMessage.hidden=true;}

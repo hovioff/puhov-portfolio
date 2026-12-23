@@ -2,13 +2,14 @@ const film=document.querySelector('#scrollFilm');
 const video=document.querySelector('#scrollFilmVideo');
 const mobileCanvas=document.querySelector('#scrollFilmMobileCanvas');
 const touchDevice=window.matchMedia('(pointer: coarse)').matches||window.matchMedia('(max-width:600px)').matches;
-if(!touchDevice&&video)video.preload='auto';
+if(video)video.preload='auto';
 
 if(film&&video){
   let progress=0;
   let targetProgress=0;
   let frame=0;
   let lastFrameTime=0;
+  let lastVideoSeekAt=0;
   let lastTouchY=null;
   let touchGestureScrubbed=false;
   let wheelGestureScrubbed=false;
@@ -16,6 +17,7 @@ if(film&&video){
   let wheelGestureDirection=0;
   let mobileCanvasContext=null;
   const mobileFrameSheets=new Map();
+  let mobileFrameWarmupStarted=false;
   const MOBILE_FRAME_COUNT=100;
   const FRAMES_PER_SHEET=10;
   const MOBILE_FRAME_SHEET_COUNT=10;
@@ -28,12 +30,31 @@ if(film&&video){
     if(image)return image;
     image=new Image();
     mobileFrameSheets.set(index,image);
-    image.onload=()=>drawMobileFrame(progress);
+    image.onload=()=>{
+      const decoded=typeof image.decode==='function'?image.decode().catch(()=>{}):Promise.resolve();
+      image._ready=decoded;
+      decoded.then(()=>drawMobileFrame(progress));
+    };
     image.onerror=()=>{if(mobileFrameSheets.get(index)===image)mobileFrameSheets.delete(index);};
     image.src=`assets/home-scroll-frames-${String(index+1).padStart(2,'0')}.webp?v=20261207-02`;
     return image;
   };
+  const warmMobileFrames=()=>{
+    if(!touchDevice||mobileFrameWarmupStarted)return;
+    mobileFrameWarmupStarted=true;
+    const readySheets=[];
+    for(let index=0;index<MOBILE_FRAME_SHEET_COUNT;index++){
+      const image=loadMobileFrameSheet(index);
+      if(!image)continue;
+      const ready=image.complete&&image.naturalWidth
+        ?(image._ready||Promise.resolve())
+        :new Promise(resolve=>image.addEventListener('load',()=> (image._ready||Promise.resolve()).then(resolve),{once:true}));
+      readySheets.push(ready);
+    }
+    Promise.all(readySheets).then(()=>drawMobileFrame(progress));
+  };
   const trimMobileFrameSheets=(currentIndex,nextIndex)=>{
+    if(mobileFrameWarmupStarted)return;
     mobileFrameSheets.forEach((image,index)=>{
       if(index===currentIndex||index===nextIndex||index===currentIndex-1)return;
       mobileFrameSheets.delete(index);
@@ -62,6 +83,7 @@ if(film&&video){
     video.load();
     mobileCanvasContext=mobileCanvas.getContext('2d',{alpha:false});
     drawMobileFrame(progress);
+    warmMobileFrames();
   }
   let autoScrollToProjects=false;
   const revealLines=[...film.querySelectorAll('[data-scroll-reveal]')];
@@ -80,7 +102,12 @@ if(film&&video){
 
     const targetTime=touchDevice?0:progress*Math.max(0,video.duration-1/60);
     if(touchDevice)drawMobileFrame(progress);
-    else if(!video.seeking&&Math.abs(video.currentTime-targetTime)>1/120)video.currentTime=targetTime;
+    else if(video.readyState>=2&&!video.seeking&&now-lastVideoSeekAt>=1000/30&&Math.abs(video.currentTime-targetTime)>1/120){
+      const seekDistance=Math.abs(video.currentTime-targetTime);
+      if(typeof video.fastSeek==='function'&&seekDistance>.18)video.fastSeek(targetTime);
+      else video.currentTime=targetTime;
+      lastVideoSeekAt=now;
+    }
     revealLines.forEach((line,index)=>{
       const start=index*.1;
       const amount=Math.max(0,Math.min(1,(progress-start)/.08));
@@ -121,6 +148,10 @@ if(film&&video){
   video.addEventListener('loadedmetadata',scheduleSeek,{once:true});
   video.addEventListener('loadeddata',scheduleSeek,{once:true});
   video.addEventListener('seeked',scheduleSeek);
+  video.addEventListener('canplay',()=>{
+    if(touchDevice)return;
+    video.play().then(()=>{video.pause();video.currentTime=0;scheduleSeek();}).catch(scheduleSeek);
+  },{once:true});
 
   document.querySelector('.scroll-film-project-link')?.addEventListener('click',event=>{
     event.preventDefault();

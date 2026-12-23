@@ -4,6 +4,7 @@
     title: document.querySelector('#contactTitle'),
     lead: document.querySelector('#contactLead'),
     label: document.querySelector('#briefLabel'),
+    form: document.querySelector('#auditForm'),
     brief: document.querySelector('#projectBrief'),
     productUrl: document.querySelector('#productUrl'),
     productUrlField: document.querySelector('#productUrlField'),
@@ -42,11 +43,23 @@
     state.title.classList.remove('is-changing');
     requestAnimationFrame(() => state.title.classList.add('is-changing'));
     state.lead.textContent = content.lead;
+    state.lead.classList.remove('is-changing');
+    state.form?.classList.remove('is-changing');
+    requestAnimationFrame(() => {
+      state.lead.classList.add('is-changing');
+      state.form?.classList.add('is-changing');
+    });
     state.label.textContent = content.label;
     state.brief.placeholder = content.placeholder;
     state.submit.firstChild.textContent = `${content.submit} `;
     const hasDesign = mode === 'has-design';
-    state.productUrlField.hidden = !hasDesign;
+    if (hasDesign) {
+      state.productUrlField.hidden = false;
+      requestAnimationFrame(() => state.productUrlField.classList.add('is-visible'));
+    } else {
+      state.productUrlField.classList.remove('is-visible');
+      window.setTimeout(() => { if (state.mode === mode) state.productUrlField.hidden = true; }, 400);
+    }
     if (!hasDesign) state.productUrl.value = '';
     if (state.process) [...state.process.querySelectorAll('.process-copy')].forEach((item, index) => { item.textContent = content.processDetail[index]; });
     document.querySelectorAll('[data-design-state]').forEach(button => {

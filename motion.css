@@ -603,3 +603,53 @@ body.catalog-page .work-grid .work-block:active .track,
 body.catalog-page .carousel-window.is-pointer-active .slide,
 body.catalog-page .carousel-window.is-pointer-active .track { animation-play-state: paused !important; }
 
+/* Final calmness pass. Keep the 3D composition and continuous carousel motion,
+   while removing the staged card entrance that made the grid feel unstable. */
+body .work-grid .work-block {
+  animation: none !important;
+  animation-delay: 0ms !important;
+  content-visibility: visible !important;
+  contain-intrinsic-size: auto !important;
+}
+body .carousel-window.is-scroll-paused .track,
+body .carousel-window.is-scroll-paused .slide,
+body .project-hero-3d.is-scroll-paused .track,
+body .project-hero-3d.is-scroll-paused .slide {
+  animation-play-state: paused !important;
+}
+/* Preserve the 3D card arrangement, while removing the independent float that
+   made every visible card twitch on its own. The active motion remains the track. */
+body.catalog-page .carousel-window .slide,
+body.project-page .project-hero-3d .slide,
+body.project-page .related-work-block .carousel-window .slide {
+  animation: none !important;
+  animation-delay: 0ms !important;
+}
+body img.image-ready,
+body .carousel-window .slide img.image-ready,
+body .project-gallery img.image-ready,
+body .case-slide-window img.image-ready {
+  opacity: 1 !important;
+  transition: opacity 220ms ease !important;
+}
+body.catalog-page .work-block,
+body.project-page .related-work-block,
+body.project-page .project-hero-3d {
+  border-radius: 26px;
+}
+body.catalog-page .work-block .carousel-window,
+body.project-page .related-work-block .carousel-window,
+body.project-page .project-hero-3d {
+  border-radius: 20px;
+}
+body .work-block,
+body .order-fab,
+body .telegram-button,
+body .contact-button,
+body .case-slide-track {
+  transition-duration: 240ms !important;
+  transition-timing-function: cubic-bezier(.22,.61,.36,1) !important;
+}
+::view-transition-old(root) { animation-duration: 180ms !important; }
+::view-transition-new(root) { animation-duration: 240ms !important; }
+

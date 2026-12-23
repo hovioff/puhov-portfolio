@@ -2,7 +2,7 @@
 @supports (-webkit-touch-callout:none){.home-page{background-attachment:scroll}}
 .scroll-film{position:relative;background:var(--bg,#f5f5f7)}
 .scroll-film-sticky{position:relative;top:auto;width:100%;height:auto;overflow:visible;isolation:auto;background:var(--bg,#f5f5f7)}
-.scroll-film-video{position:relative;display:block;top:auto;left:auto;width:100%;height:auto;max-width:100%;max-height:none;margin:0 auto -8.87vw;object-fit:contain;object-position:center top;clip-path:inset(0 0 5% 0);transform:none;background:transparent}
+.scroll-film-video{position:relative;display:block;top:auto;left:auto;width:100%;height:auto;aspect-ratio:1080 / 1916;max-width:100%;max-height:none;margin:0 auto -8.87vw;object-fit:contain;object-position:center top;clip-path:inset(0 0 5% 0);transform:none;background:transparent}
 .scroll-film-title{position:absolute;z-index:2;top:clamp(14px,3.8vw,48px);left:0;box-sizing:border-box;width:100%;display:grid;gap:0;margin:0;padding-inline:clamp(12px,2.4vw,36px);color:#fff;font-size:clamp(34px,14.5vw,220px);font-weight:760;line-height:.82;letter-spacing:-.055em;text-align:left;mix-blend-mode:difference;pointer-events:none;user-select:none}
 .scroll-film-title span{display:block;width:100%;white-space:nowrap}
 .scroll-film-intro{position:absolute;z-index:3;top:calc(30px + 27.6vw);left:4px;box-sizing:border-box;width:min(34vw,360px);padding-inline:clamp(12px,2.4vw,36px);color:#171719;pointer-events:none}
@@ -228,6 +228,16 @@ body.home-page .portfolio-heading h1 .portfolio-slide-count,body.home-page .port
 .site-footer__top:hover{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.55)}
 .site-footer__top:active{transform:scale(.97)}
 
+@media(max-width:600px){
+  body.home-page .portfolio-heading{margin-bottom:0!important;}
+  body.home-page #workGrid .home-project-card .work-type-badge{display:none!important;}
+  body.catalog-page[data-catalog-mode="home"] #workGrid .home-project-card .carousel-window{background:#050505!important;}
+}
+@media(pointer:fine){
+  body.home-page #workGrid .home-project-card .slide.is-focus{animation:none!important;}
+}
+
+
 
 /* Mobile-only layout: compact, even stats and a firm page end. */
 @media(max-width:600px){
@@ -251,7 +261,7 @@ body.home-page .portfolio-heading h1 .portfolio-slide-count,body.home-page .port
 @media(pointer:coarse),(max-width:600px){
   body.home-page .scroll-film{overflow:hidden}
   body.home-page .scroll-film-video{display:none!important}
-  body.home-page .scroll-film-mobile-canvas{display:block;width:100%;height:auto;max-width:100%;margin:0 auto -8.87vw;background:transparent}
+  body.home-page .scroll-film-mobile-canvas{display:block;width:100%;height:auto;max-width:100%;margin:0 auto -8.87vw;background:#f5f5f7 url('assets/home-scroll-poster.webp') center top/100% auto no-repeat}
 }
 
 /* Keep a calm dark landing area between the stats and the project folder. */
