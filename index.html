@@ -16,15 +16,15 @@
   <link rel="stylesheet" href="styles.css?v=20261223-05">
   <link rel="stylesheet" href="motion.css?v=20261223-02">
   <link rel="stylesheet" href="js/drift-wall.bundle.css?v=20261206-11">
-  <link rel="stylesheet" href="home.css?v=20261223-05">
+  <link rel="stylesheet" href="home.css?v=20261227-02">
   <link rel="stylesheet" href="js/reviews.bundle.css?v=2">
   <link rel="stylesheet" href="js/gradient-blinds.bundle.css?v=20261207-07">
   <script defer src="js/telegram-app.js?v=20261116-08"></script>
   <script defer src="js/read-along.js?v=20261206-01"></script>
   <script defer src="js/site-loader.js?v=20261210-01"></script>
-  <script defer src="home-scroll.js?v=20261223-03"></script>
+  <script defer src="home-scroll.js?v=20261227-04"></script>
   <script defer src="js/home-about-reveal.js?v=20261207-09"></script>
-  <script type="module" src="js/catalog.js?v=20261223-05"></script>
+  <script type="module" src="js/catalog.js?v=20261227-04"></script>
   <script type="module" src="js/gradient-blinds.bundle.js?v=20261222-02"></script>
   <link rel="preload" href="assets/home-scroll.mp4" as="video" type="video/mp4" media="(min-width: 601px)">
   <link rel="preload" href="assets/home-scroll-frames-01.webp" as="image" type="image/webp" media="(max-width: 600px)">
@@ -36,6 +36,10 @@
   <link rel="icon" type="image/png" href="/assets/Favicon.png">
 </head>
 <body class="home-page catalog-page promo-cards-hidden" data-catalog-mode="home" id="top">
+  <div class="scroll-film-loader" id="scrollFilmLoader" role="status" aria-live="polite">
+    <span class="scroll-film-loader__spinner" aria-hidden="true"></span>
+    <span class="scroll-film-loader__label">Страница загружается…</span>
+  </div>
   <section class="promo-cards" id="promoCards" aria-label="Специальные предложения"></section>
   <main>
     <div id="portfolioGradientRoot" aria-hidden="true"></div>

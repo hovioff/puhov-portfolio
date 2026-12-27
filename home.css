@@ -258,11 +258,19 @@ body.home-page .portfolio-heading h1 .portfolio-slide-count,body.home-page .port
 
 
 .scroll-film-mobile-canvas{display:none}
+.scroll-film-loader{display:none}
 @media(pointer:coarse),(max-width:600px){
   body.home-page .scroll-film{overflow:hidden}
   body.home-page .scroll-film-video{display:none!important}
   body.home-page .scroll-film-mobile-canvas{display:block;width:100%;height:auto;max-width:100%;margin:0 auto -8.87vw;background:#f5f5f7 url('assets/home-scroll-poster.webp') center top/100% auto no-repeat}
+  body.home-page .scroll-film-loader{position:fixed;z-index:2147483647;inset:0;width:100vw;height:100dvh;min-height:100vh;display:grid;place-items:center;align-content:center;gap:14px;padding:24px;background:#f5f5f7;color:#171719;opacity:1;pointer-events:auto;touch-action:none;transition:opacity .42s ease}
+  body.home-page .scroll-film-loader.is-ready{opacity:0;pointer-events:none}
+  body.home-page .scroll-film-loader__spinner{width:24px;height:24px;border:2px solid rgba(23,23,25,.16);border-top-color:#171719;border-radius:50%;animation:scroll-film-loader-spin .8s linear infinite}
+  body.home-page .scroll-film-loader__label{font-size:12px;font-weight:650;letter-spacing:-.01em}
 }
+html.scroll-film-loading,html.scroll-film-loading body{overflow:hidden!important;overscroll-behavior:none!important}
+@keyframes scroll-film-loader-spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.scroll-film-loader__spinner{animation:none}}
 
 /* Keep a calm dark landing area between the stats and the project folder. */
 @media(max-width:600px){body.home-page .home-gradient-band{padding-bottom:62px!important}}

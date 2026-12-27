@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ru">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#f5f5f7">
-  <link rel="stylesheet" href="/styles.css?v=20261222-04"><script type="module" src="/js/admin.js?v=20261222-04"></script><link rel="stylesheet" href="/motion.css?v=20261116-41"><script type="module" src="/js/promo-admin.js?v=20261222-04"></script>
+  <link rel="stylesheet" href="/styles.css?v=20261222-04"><link rel="stylesheet" href="/543844/preview.css?v=2"><script type="module" src="/js/admin.js?v=20261227-02"></script><link rel="stylesheet" href="/motion.css?v=20261116-41"><script type="module" src="/js/promo-admin.js?v=20261222-04"></script>
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://hkfubiqsepanqtuosfty.supabase.co; connect-src 'self' https://hkfubiqsepanqtuosfty.supabase.co https://cdn.jsdelivr.net; font-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
   <meta name="referrer" content="no-referrer"><title>Проекты — управление</title>
 <meta name="robots" content="noindex, nofollow"></head>
@@ -22,7 +22,17 @@
         <label>Тип работ<select name="type" required></select></label>
         <label>Категория<select name="category" required></select></label>
         <p class="full-width project-settings-note">Название, дата, срок и содержание теперь собираются ниже в порядке публикации. Перетаскивайте блоки, чтобы менять их местами.</p>
-        <div class="full-width"><p class="upload-title">Превью карточки в каталоге</p><label class="drop-zone preview-drop" id="previewDrop" for="previewFile"><input id="previewFile" type="file" accept="image/*"><span>Загрузить статичное превью</span><small>Если не загружать, в каталоге останется 3D-лента проекта</small></label><div class="story-image-preview" id="previewImageBox" hidden></div></div>
+        <div class="full-width"><p class="upload-title">Дополнительная обложка</p><label class="drop-zone preview-drop" id="previewDrop" for="previewFile"><input id="previewFile" type="file" accept="image/*"><span>Загрузить статичное превью</span><small>Можно добавить это фото в подборку ниже</small></label><div class="story-image-preview" id="previewImageBox" hidden></div></div>
+        <section class="full-width" id="catalogPreview" aria-labelledby="previewHeading">
+          <header><h3 id="previewHeading">Превью проекта</h3><div class="preview-options">
+            <button type="button" data-action="clear">Снять выбор</button>
+            <button type="button" data-action="reset">По умолчанию</button>
+          </div></header>
+          <p>Первое фото станет обложкой. Меняйте порядок стрелками или перетаскиванием. Внутри кейса всё останется на своих местах.</p>
+          <div data-order></div>
+          <p data-preview-status role="status"></p>
+          <details><summary>Выбрать фото из проекта</summary><div data-library></div></details>
+        </section>
         <label class="hero3d-toggle full-width"><input id="projectHero3D" name="hero3D" type="checkbox" checked><span><strong>Широкая 3D-шапка проекта</strong><small>Показывать карусель над содержанием проекта. Включена по умолчанию.</small></span></label><label class="full-width count-override-field">Количество фото на карточке<input name="slideCountOverride" type="number" min="0" max="999" step="1" placeholder="Автоматически"><small>Оставь пустым, чтобы считать все изображения проекта автоматически.</small></label><div class="full-width story-builder"><div class="story-builder-heading"><div><p class="upload-title">СТРУКТУРА СТАТЬИ</p><small>Перетаскивайте блоки, чтобы собрать историю в нужном порядке. Изображения можно бросить сюда пачкой из Finder.</small></div></div><div class="article-add-bar"><button class="secondary-button" id="addTitleBlock" type="button">Заголовок ＋</button><button class="secondary-button" id="addMetaBlock" type="button">Дата и срок ＋</button><button class="secondary-button" id="addTextBlock" type="button">Текст ＋</button><button class="secondary-button" id="addImageBlock" type="button">Изображение ＋</button><button class="secondary-button" id="addCarouselBlock" type="button">Обычная карусель ＋</button><button class="secondary-button" id="addSquareCarouselBlock" type="button">Квадратная карусель ＋</button></div><input id="storyImageFile" type="file" accept="image/*" multiple hidden><div id="storySections" class="article-block-list"></div></div>
         <div class="form-actions full-width"><button class="primary-button" type="submit">Сохранить проект <span>✓</span></button><button class="secondary-button" id="saveDraftButton" type="button">Сохранить черновик</button><button class="delete-button" id="deleteProject" type="button" hidden>Удалить проект</button><span id="saveStatus" role="status"></span><small class="draft-status" id="draftStatus" role="status">Черновик сохраняется на этом устройстве</small></div>
       </form>

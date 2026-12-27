@@ -2,6 +2,7 @@
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const springs = { lead: [620, 36], trail: [190, 19] };
   const items = new Set();
+  let raf = 0;
   const pause = reduce ? 700 : 480;
 
   function springValue(state, target, dt) {
@@ -83,6 +84,8 @@
     state.doneElapsed = 0;
     state.finished = false;
     element.classList.remove('is-read-done');
+    state.last = performance.now();
+    if (!raf) raf = requestAnimationFrame(frame);
   }
 
   function chooseWord(item) {
@@ -108,8 +111,12 @@
   }
 
   function frame(now) {
+    raf = 0;
+    let running = false;
     items.forEach(item => {
       const { element, state } = item;
+      if (state.finished && state.doneElapsed >= 520) return;
+      running = true;
       const dt = Math.min((now - state.last) / 1000, 1 / 30); state.last = now;
       if (!state.finished) {
         state.elapsed += dt * 1000;
@@ -128,10 +135,9 @@
         state.highlight.style.height = `${height}px`;
       }
     });
-    requestAnimationFrame(frame);
+    if (running) raf = requestAnimationFrame(frame);
   }
 
   document.querySelectorAll('[data-read-along]').forEach(refresh);
   window.readAlong = { refresh };
-  requestAnimationFrame(frame);
 })();

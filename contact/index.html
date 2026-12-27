@@ -14,7 +14,7 @@
   <meta property="og:title" content="Обсудить проект | Кирилл Пухов">
   <meta property="og:description" content="Обсудить дизайн-проект с Кириллом Пуховым">
   <meta property="og:type" content="website">
-  <link rel="stylesheet" href="styles.css?v=20261223-02">
+  <link rel="stylesheet" href="styles.css?v=20261227-01">
   <link rel="stylesheet" href="js/gradient-blinds.bundle.css?v=20261207-07">
   <script defer src="js/telegram-app.js?v=20261116-08"></script>
   <script defer src="js/contact.js?v=20261223-03"></script>
@@ -49,7 +49,13 @@
           <label for="productUrl" class="contact-optional-label">Ссылка на карточку товара <span>(необязательно)</span></label>
           <input id="productUrl" name="productUrl" type="url" inputmode="url" autocomplete="url" placeholder="https://...">
         </div>
-        <button class="contact-submit" type="submit" id="contactSubmit">Рассказать о товаре</button>
+        <div class="contact-actions">
+          <button class="contact-submit" type="submit" id="contactSubmit">Рассказать о товаре</button>
+          <a class="contact-quick-order" href="https://t.me/k_puhov?text=%D0%9F%D1%80%D0%B8%D0%B2%D0%B5%D1%82%21%20%D0%A5%D0%BE%D1%87%D1%83%20%D0%BE%D0%B1%D1%81%D1%83%D0%B4%D0%B8%D1%82%D1%8C%20%D0%B4%D0%B8%D0%B7%D0%B0%D0%B9%D0%BD%20%D0%BD%D0%BE%D0%B2%D0%BE%D0%B3%D0%BE%20%D0%BF%D1%80%D0%BE%D0%B5%D0%BA%D1%82%D0%B0." target="_blank" rel="noopener noreferrer" aria-label="Быстрый заказ в Telegram">
+            <img src="assets/bolt.svg" alt="" width="18" height="18">
+            Быстрый заказ
+          </a>
+        </div>
       </form>
     </section>
     <section class="contact-promos" aria-label="Специальные предложения"><div class="promo-cards" id="promoCards" data-contact-promos></div></section>
